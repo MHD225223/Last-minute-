@@ -21,6 +21,7 @@ audits/private/
 # Dependencies and build output
 node_modules/
 .next/
+.local-ai/
 out/
 build/
 dist/

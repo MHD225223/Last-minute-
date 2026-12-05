@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CunyMeetings } from "./cuny-meetings";
 import type { CunySection } from "@/lib/cuny/types";
-import { PLAN_KEY, readSavedSections } from "@/lib/cuny/saved";
+import { PLAN_CHANGE, PLAN_KEY, readSavedSections } from "@/lib/cuny/saved";
 import { meetingsConflict } from "@/lib/schedule/conflicts";
 import type { Meeting } from "@/lib/data/types";
 
@@ -71,6 +71,7 @@ export function LiveResults({
           },
         ]),
       );
+      window.dispatchEvent(new Event(PLAN_CHANGE));
       setMessage(
         `${section.courseCode}, class ${section.classNumber}, added to your semester. Only public course identifiers are saved on this browser.`,
       );
@@ -195,8 +196,7 @@ export function LiveResults({
         <section className="coverage">
           <h2>No sections fit these filters</h2>
           <p>
-            Change the subject, semester, or filters. No fictional results are
-            substituted.
+            Try another subject, semester, or instruction format.
           </p>
         </section>
       )}

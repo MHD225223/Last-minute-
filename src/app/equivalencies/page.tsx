@@ -67,7 +67,7 @@ async function Equivalencies({
       <p className="eyebrow">HOST COURSE → HOME COLLEGE</p>
       <h1>Find another way to take your course.</h1>
       <p className="intro">
-        Start with the course you need at your home college. PathPilot reads
+        Start with the course you need at your home college. Degree Path Copilot reads
         incoming transfer rules from CUNY Transfer Explorer, then helps you find
         actual host-college sections.
       </p>

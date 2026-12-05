@@ -1,12 +1,4 @@
 import Link from "next/link";
 export default function NotFound() {
-  return (
-    <main id="main" className="container">
-      <h1>Course not found</h1>
-      <p>This page is unavailable. Search current CUNY listings to continue.</p>
-      <Link className="text-link" href="/search">
-        Return to course search
-      </Link>
-    </main>
-  );
+  return <main id="main" className="container"><div className="page-head"><h1>Page unavailable</h1><p>Continue from your student workspace or look up a CUNY course.</p></div><div className="toolbar"><Link className="button" href="/">Open workspace</Link><Link className="button secondary" href="/finder">Find courses</Link></div></main>;
 }

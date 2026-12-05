@@ -1,25 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AdvisorDegree } from "./workspace/advisor-degree";
+import { useReviewedRecord } from "./workspace/use-reviewed-record";
 import { CunyMeetings } from "./cuny-meetings";
 import type { CunySection } from "@/lib/cuny/types";
 import {
+  PLAN_CHANGE,
   PLAN_KEY,
   readSavedSections,
   type SavedSection,
 } from "@/lib/cuny/saved";
 import { meetingsConflict } from "@/lib/schedule/conflicts";
+import { blocksKey, readBlocks, weeklyConflict } from "@/lib/finder/plan";
 
 export function LiveSemester() {
+  const reviewed = useReviewedRecord();
   const [selected, setSelected] = useState<SavedSection[]>([]);
   const [sections, setSections] = useState<CunySection[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
+  const [weeklyIssues, setWeeklyIssues] = useState<string[]>([]);
 
   const loadId = useRef(0);
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const id = ++loadId.current;
     setLoading(true);
     const snapshot = await loadSemester();
@@ -27,9 +33,10 @@ export function LiveSemester() {
     setSelected(snapshot.selected);
     setSections(snapshot.sections);
     setErrors(snapshot.errors);
+    setWeeklyIssues(snapshot.weeklyIssues);
     setMessage(snapshot.message);
     setLoading(false);
-  }
+  }, []);
   useEffect(() => {
     let cancelled = false;
     const id = ++loadId.current;
@@ -38,17 +45,26 @@ export function LiveSemester() {
       setSelected(snapshot.selected);
       setSections(snapshot.sections);
       setErrors(snapshot.errors);
+      setWeeklyIssues(snapshot.weeklyIssues);
       setMessage(snapshot.message);
       setLoading(false);
     });
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === PLAN_KEY || event.key.startsWith(blocksKey(""))) void refresh();
+    };
+    const reload = () => { void refresh(); };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(PLAN_CHANGE, reload);
     return () => {
       cancelled = true;
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(PLAN_CHANGE, reload);
     };
-  }, []);
+  }, [refresh]);
 
   function remove(classNumber: string, collegeId: string, termId: string) {
     try {
-      const next = selected.filter(
+      const next = readSavedSections(localStorage.getItem(PLAN_KEY)).filter(
         (s) =>
           !(
             s.classNumber === classNumber &&
@@ -72,12 +88,12 @@ export function LiveSemester() {
       setMessage(
         "Class removed. Remaining recorded meetings have been rechecked.",
       );
-      void refresh();
+      window.dispatchEvent(new Event(PLAN_CHANGE));
     } catch {
       setMessage("The browser could not update your saved list.");
     }
   }
-  const conflicts: string[] = [];
+  const conflicts = [...weeklyIssues];
   for (let i = 0; i < sections.length; i++) {
     const a = sections[i];
     if (
@@ -114,16 +130,13 @@ export function LiveSemester() {
 
   return (
     <main id="main" className="container planner">
-      <p className="eyebrow">MY SEMESTER</p>
-      <h1>Your courses. One clear view.</h1>
-      <p className="intro">
-        Your selected real CUNY sections, reloaded from the official source.
-        Public class identifiers are saved on this browser; no transcript or
-        personal audit is stored here.
-      </p>
+      <header className="page-head"><p className="eyebrow">Advisor review</p>
+        <h1>Saved semester</h1>
+        <p>Review your selected sections against current CUNY listings. Print your schedule and reviewed degree path for an advisor.</p>
+      </header>
       <div className="toolbar no-print">
-        <Link className="button" href="/search">
-          Add real classes
+        <Link className="button" href="/finder">
+          Find a course
         </Link>
         <button
           className="secondary"
@@ -134,10 +147,10 @@ export function LiveSemester() {
         </button>
         <button
           className="secondary"
-          disabled={!sections.length || loading}
+          disabled={(!selected.length && !reviewed) || loading}
           onClick={() => window.print()}
         >
-          Print / save PDF
+          Print advisor plan
         </button>
         <button
           className="secondary"
@@ -149,7 +162,9 @@ export function LiveSemester() {
               setSelected([]);
               setSections([]);
               setErrors([]);
+              setWeeklyIssues([]);
               setMessage("Saved class identifiers cleared from this browser.");
+              window.dispatchEvent(new Event(PLAN_CHANGE));
             } catch {
               setMessage("Browser storage is unavailable.");
             }
@@ -166,12 +181,17 @@ export function LiveSemester() {
           {error}
         </p>
       ))}
+      {reviewed && <AdvisorDegree record={reviewed} />}
+      {!loading && !selected.length && !reviewed && <section className="panel">
+        <h2>Start your advisor plan</h2><p>Add a host section in the course finder or review your academic record to see your proposed degree path here.</p>
+        <Link className="text-link" href="/degree">Review my degree path</Link>
+      </section>}
       {selected.length > 0 && (
         <section className="coverage">
           <h2>Schedule review</h2>
           <p>
             {selected.length} saved sections · {sections.length} verified
-            listings. Credits have not been imported and are not totaled.
+            listings. Confirm section credits with the host college.
           </p>
           {new Set(selected.map((s) => s.termId)).size > 1 && (
             <p className="warning">
@@ -186,15 +206,12 @@ export function LiveSemester() {
           ))}
           {!conflicts.length && sections.length > 0 && (
             <p>
-              No overlaps found among the recorded meeting times. This is a
-              partial check: linked enrollment components, incomplete meetings,
-              and travel buffers still need confirmation.
+              The available meeting times pass the overlap check against your weekly commitments and other saved sections.
+              Check any unpublished meetings, linked sections and travel time before registering.
             </p>
           )}
           <p className="notice">
-            Prerequisites, degree applicability, transfer equivalencies,
-            building/transit access, and travel times have not yet been
-            verified. Confirm these before registration.
+            Review each course against your program, meeting location, and registration requirements.
           </p>
         </section>
       )}
@@ -214,6 +231,9 @@ export function LiveSemester() {
             <p className="warning">A seat is not confirmed for this section.</p>
           )}
           <CunyMeetings section={section} />
+          {selected.filter(ref => ref.evidence && ref.collegeId === section.collegeId && ref.termId === section.termId && ref.classNumber === section.classNumber).map(ref =>
+            <p className="advisor-evidence" key={ref.classNumber}>Saved from the search for <strong>{ref.evidence!.homeCode}</strong> at {ref.evidence!.homeCollege}. Review the full combination and any conditions in the <a href={`https://explorer.cuny.edu/receiving-course/${ref.evidence!.receivingId}`}>published transfer rule</a>.</p>
+          )}
           <p>
             Instructor(s): {section.instructors.join("; ") || "Not supplied"}
           </p>
@@ -260,11 +280,11 @@ export function LiveSemester() {
         .map((reference) => (
           <p
             key={`${reference.collegeId}-${reference.termId}-${reference.classNumber}`}
-            className="no-print"
+            className="notice"
           >
             Unverified saved class {reference.classNumber}{" "}
             <button
-              className="secondary"
+              className="secondary no-print"
               onClick={() =>
                 remove(
                   reference.classNumber,
@@ -292,7 +312,7 @@ export function LiveSemester() {
           >
             official ePermit guidance
           </a>
-          . An ePermit does not register you or guarantee a seat.
+          . Registration is a separate step after college approval. <Link href="/epermit">Open the ePermit checklist</Link>.
         </p>
       </section>
     </main>
@@ -343,21 +363,36 @@ async function loadSemester() {
             s.classNumber === reference.classNumber,
         ),
     );
+    const weeklyIssues: string[] = [];
+    for (const termId of new Set(sections.map(section => section.termId))) {
+      const termSections = sections.filter(section => section.termId === termId);
+      try {
+        const blocks = readBlocks(localStorage.getItem(blocksKey(termId)));
+        for (const section of termSections) {
+          const reason = weeklyConflict(section, blocks);
+          if (reason) weeklyIssues.push(`${section.courseCode} class ${section.classNumber} · ${reason}.`);
+        }
+      } catch {
+        weeklyIssues.push(`Weekly commitments for ${termSections[0].termName} could not be checked.`);
+      }
+    }
     return {
       selected,
       sections,
+      weeklyIssues,
       errors: unresolved.map(
         (s) =>
-          `Class ${s.classNumber} could not be verified for the saved college and term. It remains saved; do not assume it is available.`,
+          `Class ${s.classNumber} is still saved. Confirm current availability with the host college.`,
       ),
       message: selected.length
         ? "Saved class identifiers rechecked against current CUNY results. Source observations may be cached for up to two minutes."
-        : "No classes selected yet. Find real classes to start your semester.",
+        : "No classes selected yet. Use the course finder to start your semester.",
     };
   } catch {
     return {
       selected: [],
       sections: [],
+      weeklyIssues: [],
       errors: [
         "The saved class list could not be read. Clear it and start again.",
       ],

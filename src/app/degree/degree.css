@@ -1,0 +1,164 @@
+.degree-workspace {
+  --degree-ink: var(--ink, #213c38);
+  --degree-muted: var(--muted, #50645e);
+  --degree-accent: var(--accent, #175c47);
+  --degree-line: var(--line, #ccd8d1);
+  --degree-paper: var(--surface, #fff);
+  --degree-wash: color-mix(in srgb, var(--degree-accent) 5%, var(--degree-paper));
+  container-type: inline-size;
+  min-width: 0;
+}
+.degree-workspace .page-head { margin-bottom: 1.5rem; }
+.degree-workspace .page-head p { max-width: 65ch; }
+.degree-workspace :is(#upload, #manual, #degree-plan) { scroll-margin-block-start: 1.5rem; }
+.degree-workspace .panel {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--degree-line);
+  background: var(--degree-paper);
+  border-radius: .75rem;
+  padding: clamp(1rem, 3cqi, 1.75rem);
+}
+.degree-workspace :is(h2, h3, legend, dt, dd) { color: var(--degree-ink); }
+.degree-workspace h2 { margin: 0; font-size: 1.25rem; line-height: 1.3; letter-spacing: -.025em; }
+.degree-workspace h3 { font-size: 1rem; line-height: 1.45; }
+.degree-workspace a:focus-visible, .degree-workspace summary:focus-visible, .degree-workspace button:focus-visible,
+.degree-workspace input:focus-visible, .degree-workspace select:focus-visible, .degree-file-button:focus-within {
+  outline: 3px solid var(--degree-accent);
+  outline-offset: 3px;
+}
+.degree-intake { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; margin-block: 1rem; }
+.degree-workspace .degree-intake-card { display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; }
+.degree-workspace .degree-upload { background: var(--degree-wash); border-color: color-mix(in srgb, var(--degree-accent) 35%, var(--degree-line)); }
+.degree-intake-icon { width: 2rem; height: 2rem; color: var(--degree-accent); stroke-width: 1.5; }
+.degree-intake-card > p { color: var(--degree-muted); max-width: 50ch; line-height: 1.55; margin: 0 0 .5rem; }
+.degree-file-control { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: auto; }
+.degree-workspace .degree-file-button, .degree-workspace .degree-icon-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.65rem; margin: 0;
+}
+.degree-intake-card > .degree-icon-button { margin-top: auto; }
+.degree-file-button { position: relative; overflow: hidden; }
+.degree-workspace .degree-file-button input {
+  position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; cursor: pointer;
+}
+.degree-file-button input::file-selector-button { cursor: pointer; }
+.degree-feedback { color: var(--degree-muted); font-size: .9rem; overflow-wrap: anywhere; }
+.degree-feedback:empty { display: none; }
+.degree-workspace .degree-form-body, .degree-workspace .degree-course-editor { margin: 0; padding: 0; min-width: 0; border: 0; }
+.degree-workspace .degree-settings { padding-block: 1rem; }
+.degree-settings > summary { display: flex; align-items: center; gap: .75rem; cursor: pointer; list-style: none; font-weight: 650; }
+.degree-settings > summary::-webkit-details-marker { display: none; }
+.degree-settings > summary::after { content: ""; margin-left: auto; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.degree-settings[open] > summary::after { transform: rotate(225deg); }
+.degree-settings > summary > span { font-size: .8rem; font-weight: 400; }
+.degree-fields { display: grid; gap: .75rem 1rem; }
+.degree-fields label { min-width: 0; display: block; font-weight: 600; font-size: .875rem; }
+.degree-fields :is(input, select) { width: 100%; min-width: 0; display: block; margin: .3rem 0 0; min-height: 2.65rem; }
+.degree-profile-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+.degree-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1rem; align-items: center; }
+.degree-section-head p { margin: .25rem 0 0; color: var(--degree-muted); }
+.degree-plan-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.degree-workspace .degree-review, .degree-workspace .degree-reviewed { margin-block: 1rem; }
+.degree-help, .degree-plan-note { max-width: 78ch; margin-block: .65rem 1.25rem; color: var(--degree-muted); }
+.degree-workspace .degree-course-editor { border-top: 1px solid var(--degree-line); padding-block: .75rem .5rem; }
+.degree-course-editor legend { padding: 0 .5rem 0 0; font-weight: 650; font-size: .85rem; }
+.degree-course-fields { grid-template-columns: 1fr .55fr 1.2fr 1.3fr; }
+.degree-evidence-tools { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
+.degree-evidence, .degree-source-edit { color: var(--degree-muted); font-size: .85rem; flex: 1 1 15rem; overflow-wrap: anywhere; }
+.degree-evidence strong { color: var(--degree-ink); margin-right: .5rem; }
+.degree-source-edit summary { padding-block: .4rem; font-weight: 500; }
+.degree-source-fields { grid-template-columns: minmax(6rem, .4fr) minmax(10rem, 1.6fr); padding-bottom: .75rem; }
+.degree-workspace .degree-text-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  min-height: 2.5rem; background: transparent; border: 0; padding: .25rem .15rem;
+  color: var(--degree-accent); text-decoration: underline; text-underline-offset: .2em; font-size: .875rem; font-weight: 600;
+}
+.degree-text-button:hover, .degree-guide:hover, .degree-finder:hover { text-decoration-thickness: 2px; }
+.degree-workspace button.degree-text-button:hover:not(:disabled) { background: var(--degree-wash); color: var(--degree-ink); }
+.degree-workspace .degree-remove { color: var(--degree-muted); }
+.degree-confirm, .degree-ai { border-top: 1px solid var(--degree-line); margin-top: 1rem; padding-top: 1rem; }
+.degree-ai { font-size: .9rem; }
+.degree-ai-lines { margin-block: .75rem; max-height: 16rem; overflow: auto; }
+.degree-audit-preview { margin-top: .85rem; padding: 1rem; border: 1px solid var(--degree-line); border-radius: .5rem; }
+.degree-audit-preview h3 { margin: 0 0 .25rem; }
+.degree-audit-preview > ul { list-style: none; padding: 0; margin-block: .8rem; }
+.degree-audit-preview > ul > li { padding-block: .65rem; border-top: 1px solid var(--degree-line); }
+.degree-audit-preview dl { display: flex; flex-wrap: wrap; gap: .4rem 2rem; margin: .35rem 0; }
+.degree-audit-preview dt { font-size: .8rem; color: var(--degree-muted); }
+.degree-audit-preview dd { margin: 0; }
+.degree-workspace .degree-check { display: flex; gap: .65rem; align-items: flex-start; font-size: .9rem; font-weight: 500; padding-block: .35rem; }
+.degree-workspace .degree-check input { width: 1.1rem; height: 1.1rem; min-height: 0; margin: .15rem 0 0; flex-shrink: 0; accent-color: var(--degree-accent); }
+.degree-confirm > button { margin-top: .65rem !important; }
+.degree-privacy { display: flex; gap: .75rem; align-items: center; margin-block: 1rem .4rem; color: var(--degree-muted); }
+.degree-privacy svg, .degree-guide svg { flex: none; }
+.degree-privacy p { margin: 0; font-size: .85rem; line-height: 1.5; }
+.degree-privacy button { margin-left: auto; flex-shrink: 0; }
+.degree-guide, .degree-finder { display: inline-flex; align-items: center; gap: .45rem; color: var(--degree-accent); text-underline-offset: .2em; font-size: .875rem; }
+.degree-guide { padding-block: .5rem; }
+.degree-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 1rem 0; margin: 1.2rem 0 .75rem; border-block: 1px solid var(--degree-line); }
+.degree-metrics > div { padding-left: 1rem; border-left: 1px solid var(--degree-line); }
+.degree-metrics > div:first-child { border: 0; padding-left: 0; }
+.degree-metrics dt { font-size: .8rem; color: var(--degree-muted); }
+.degree-metrics dd { margin: .2rem 0 0; font-size: clamp(1.1rem, 2.8cqi, 1.65rem); font-weight: 650; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.degree-timeline, .degree-plan-courses, .degree-record-group ul { list-style: none; margin: 0; padding: 0; }
+.degree-timeline { padding-left: .75rem; }
+.degree-timeline > li { position: relative; margin-block: .85rem 0; padding-left: 1.25rem; border-left: 2px solid var(--degree-line); }
+.degree-timeline > li::before { content: ""; position: absolute; top: .6rem; left: -.32rem; width: .5rem; height: .5rem; background: var(--degree-accent); border-radius: 50%; }
+.degree-term-head, .degree-plan-courses > li, .degree-record-group li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.degree-term-head { align-items: center; background: var(--degree-wash); border-radius: .35rem; padding: .5rem .75rem; }
+.degree-term-head h3 { display: inline-flex; align-items: center; gap: .5rem; margin: 0; }
+.degree-term-head > span, .degree-credit { font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.degree-plan-courses > li, .degree-record-group li { padding: .65rem .75rem; border-bottom: 1px solid var(--degree-line); }
+.degree-plan-courses p, .degree-record-group p { margin: .15rem 0 0; }
+.degree-condition { color: var(--warning, #774916); font-size: .875rem; }
+.degree-held { border-left: 3px solid var(--warning, #774916); padding: .25rem 1rem; margin-top: 1.25rem; }
+.degree-held h3, .degree-record-group h3 { margin: 0; }
+.degree-held ul { padding-left: 1.25rem; margin: .5rem 0; }
+.degree-ordering { margin-top: 1.25rem; padding: .85rem 1rem; border: 1px solid var(--degree-line); border-radius: .5rem; }
+.degree-ordering > summary svg { vertical-align: text-bottom; margin-right: .35rem; color: var(--degree-accent); }
+.degree-order-body { display: grid; justify-items: start; gap: .8rem; padding-top: .8rem; }
+.degree-order-body > p, .degree-order-included { font-size: .9rem; color: var(--degree-muted); }
+.degree-order-included ul { max-height: 12rem; overflow: auto; padding-left: 1.25rem; }
+.degree-order-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0; padding: .5rem 0; border: 0; }
+.degree-order-controls legend { font-size: .9rem; padding: 0; }
+.degree-order-controls label { display: inline-flex; align-items: center; gap: .3rem; font-weight: 500; }
+.degree-order-controls .degree-order-focus { display: grid; flex-basis: 100%; max-width: 20rem; }
+.degree-order-preview { width: 100%; background: var(--degree-wash); border-radius: .4rem; padding: 1rem; }
+.degree-order-preview h3 { margin: 0 0 .3rem; }
+.degree-order-preview ol, .degree-order-preview ul { padding-left: 1.25rem; }
+.degree-order-preview ol > li { margin-bottom: .5rem; }
+.degree-record-group { margin-top: 1.25rem; }
+.degree-record-group h3 span { margin-left: .3rem; color: var(--degree-muted); font-weight: 400; }
+.degree-record-group li { padding-inline: 0; overflow-wrap: anywhere; }
+.degree-finder { flex: none; }
+.degree-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@container (max-width: 45rem) {
+  .degree-course-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 34rem) {
+  .degree-intake, .degree-profile-fields, .degree-source-fields { grid-template-columns: minmax(0, 1fr); }
+  .degree-intake { gap: .75rem; }
+  .degree-workspace .degree-intake-card { gap: .5rem; }
+  .degree-privacy { flex-wrap: wrap; align-items: flex-start; }
+  .degree-privacy p { flex: 1 1 75%; }
+  .degree-privacy button { margin-left: 1.8rem; }
+  .degree-metrics { gap: .5rem; }
+  .degree-metrics > div { padding-left: .5rem; }
+  .degree-record-group li { flex-wrap: wrap; gap: .25rem; }
+  .degree-timeline { padding-left: .25rem; }
+  .degree-timeline > li { padding-left: .75rem; }
+}
+@media print {
+  .degree-workspace { container-type: normal; color: #111; }
+  .degree-workspace .degree-no-print, .degree-workspace .page-head p { display: none !important; }
+  .degree-workspace .panel { margin: .75rem 0; padding: 0; border: 0; background: white; }
+  .degree-workspace .page-head { margin-bottom: .75rem; }
+  .degree-workspace .degree-timeline > li, .degree-workspace .degree-record-group li, .degree-workspace .degree-held { break-inside: avoid; }
+  .degree-workspace h2, .degree-workspace h3 { break-after: avoid; }
+  .degree-workspace .degree-record-group { margin-top: .7rem; }
+}
+@container (max-width: 28rem) {
+  .degree-metrics { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .degree-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; border: 0; padding: 0; }
+  .degree-metrics dd { margin: 0; }
+}

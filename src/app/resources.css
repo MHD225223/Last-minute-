@@ -1,0 +1,25 @@
+.pathway-form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: 1rem; align-items: end; }
+.resource-section-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 1.4rem 0 .8rem; }
+.resource-section-title span, .academic-route small { font-size: .82rem; color: var(--muted); }
+.pathway-list { display: grid; gap: .7rem; margin-bottom: .8rem; }
+.resource-page .pathway-card { margin: 0; }
+.academic-route { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 1rem; }
+.academic-route svg, .onward-panel > svg { color: var(--accent); }
+.academic-route h3 { margin: .24rem 0 0; }
+.pathway-card > .muted { margin: .65rem 0 0; }
+.source-link, .source-links a { display: inline-flex; align-items: center; gap: .32rem; font-size: .84rem; font-weight: 650; }
+.source-link { margin-top: .76rem; }
+.source-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.onward-panel { display: flex; align-items: flex-start; gap: 1rem; margin-top: 1.3rem; }
+.guide-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(210px,1fr); gap: 1rem; align-items: start; }
+.guide-checks { display: grid; gap: 0; }
+.guide-row { display: grid; grid-template-columns: auto 1fr; gap: .75rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.guide-row input { margin: .23rem 0 0; }
+.guide-row strong, .guide-row small { display: block; }
+.guide-row strong { font-size: .98rem; margin-bottom: .18rem; }
+.guide-row small { font-size: .86rem; color: var(--muted); font-weight: 430; }
+.guide-aside ul { padding-left: 1.2rem; color: var(--muted); font-size: .9rem; }
+.guide-aside li + li { margin-top: .65rem; }
+.sources-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem; margin-bottom: 1rem; }
+.resource-page .sources-list .panel { margin: 0; }
+@media(max-width:700px) { .guide-grid,.sources-list { grid-template-columns: 1fr; } .academic-route { grid-template-columns: 1fr; gap: .35rem; } .academic-route svg { transform: rotate(90deg); } }

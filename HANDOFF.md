@@ -1,19 +1,17 @@
-# Handoff: PathPilot (Claude → Codex)
+# Degree Path Copilot handoff
 
-## Current direction: real application, not a demo
+The student workspace lives on `codex/degree-path-copilot` in `MHD225223/Last-minute-`. Start with the [current README](README.md) for setup, provider choices and verification. The earlier Claude and Codex branches remain useful for their design history.
 
-The owner explicitly rejected stopping at a fictional prototype. Continue from **`codex/real-cuny-data`**. Older demo/scaffold notes below are historical and do not describe the default application anymore.
+- The home page links directly to PDF/manual review and to the combined official course finder. The responsive navigation and app-wide assistant are mounted in `src/app/layout.tsx`.
+- `src/lib/degree` handles local extraction, review and term planning. Preserve the student’s ability to correct a course status, missing credit value, and prerequisite before scheduling. Reviewed academic fields use tab session storage.
+- `src/lib/cuny` and `src/lib/finder` join Transfer Explorer’s incoming rules to Global Search for the selected term. Preserve the host-to-home direction, multi-course awards, source links, time-stamped seat observations and partial failures. Saved selections include optional evidence and support records from the previous branch.
+- `src/lib/mobility` handles consent, address selection, itinerary parsing and expiring route summaries. Campus access facts distinguish a particular entrance or elevator from a verified journey to a classroom. `src/lib/pathways` connects published associate-to-bachelor program agreements to their source.
+- `src/lib/copilot` handles source-grounded model selection, validation of academic suggestions, and explicit application of proposed filter changes. Reproduce the Windows AI setup with `scripts/start-local-ai.ps1`. Only server-side configuration belongs in `.env.local`.
+- The code checks graduation planning and schedule assumptions using reviewed data. Program-specific exceptions, prerequisites not established in the record, admission, ePermit approval and successful enrollment go to the advisor and registrars.
 
-- `/search` reads real CUNY Global Search choices and section results. `/equivalencies` reads real Transfer Explorer incoming rules and links host options to current-term Global Search sections. `/plan` saves public class identifiers locally and re-resolves them from the source before schedule checks.
-- Fixture-backed UI components have been removed. Fictional fixtures remain for regression tests only. No fallback from an unavailable source to fictional results exists.
-- Live verified case: CTY01 / 1272 / CMSC returned 61 sections; City College CSC 10000 (`045511/1`) returned three distinct incoming award groups and six host options, including combined-credit awards. Those counts are observations and must not be hardcoded.
-- Node runs with normal system CA trust (`--use-system-ca`). In this workstation's restricted environment Transfer Explorer additionally required network access outside the sandbox; certificate validation was never disabled.
-- Source adapters are in `src/lib/cuny/`. These follow published public website forms/AJAX requests, not a documented stable public API. Subject identifiers can differ: e.g. Transfer Explorer's `CSC` is Global Search's `CMSC`; the source metadata supplies that relationship.
-- Transfer effective dates, personal degree applicability, academic eligibility, linked enrollment requirements, and route/access facts remain unverified. Keep those limits visible. Never collapse multi-course source awards into single-course equivalencies.
-- 31 tests plus real browser checks passed for incoming mapping → host sections → add actual class → refresh saved semester, empty results, and mobile layout. The source image alt-text bug (closed seats labeled alt="Open") is covered; status title/filename take precedence.
-- Needed from the owner: first supported home college/program/catalog year; the Supabase project connection for private accounts; selected AI provider and server-side credentials. A Supabase integration was suggested but is not confirmed connected. Do not claim accounts, uploads, AI, or cloud persistence are already active.
+## Historical build notes
 
-Use the current README for run commands and integration limitations. Next work should complete real student/program workflows once their data and service connections are known.
+The following notes describe the original challenge proposal and earlier branches. Use the workflows and commands above for the current application.
 
 Branch: `claude/work` · Date: 2026-12-04
 

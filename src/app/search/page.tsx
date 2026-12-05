@@ -20,8 +20,7 @@ async function Search({
   const { directory, selectedCollege, selectedTerm, subjects, result } = data;
   return (
     <main id="main" className="container">
-      <p className="eyebrow">CUNY COURSE EXPLORER</p>
-      <h1>Real classes. Your next semester.</h1>
+      <h1>CUNY class listings</h1>
       <p className="intro">
         Browse current listings from CUNY Global Search. Choose a college and
         semester to load its subjects, then search the subject’s undergraduate
@@ -101,7 +100,7 @@ async function Search({
           <p>
             {subjects.length
               ? "The subject list above comes from the selected college’s current Global Search options."
-              : "College names and available semesters are read from CUNY’s official search. No fictional colleges or sections are used."}
+              : "Choose a college and semester to see the subjects listed in CUNY Global Search."}
           </p>
         </section>
       )}

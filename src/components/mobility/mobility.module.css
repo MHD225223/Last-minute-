@@ -1,0 +1,119 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.primary { display: grid; gap: 1.25rem; min-width: 0; }
+.formPanel, .guide, .results { min-width: 0; }
+.returnLink {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
+  color: var(--accent-dark, var(--accent)); font-size: .9rem; font-weight: 650;
+}
+.formPanel > .returnLink, .results > .returnLink { margin-bottom: .5rem; }
+.tripActions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; }
+.sectionHead, .subhead, .address, .submit, .source { display: flex; align-items: center; gap: .55rem; }
+.sectionHead { margin-bottom: 1rem; color: var(--accent); }
+.sectionHead h2, .subhead h3 { color: var(--ink); margin: 0; }
+.subhead { margin-bottom: .45rem; }
+.subhead svg, .address svg, .source svg, .sectionHead svg { flex: none; }
+.form, .times { display: grid; gap: 1rem; }
+.times { grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); }
+.field { min-width: 0; }
+.fieldHelp, .note, .external { color: var(--muted); font-size: .86rem; line-height: 1.5; }
+.fieldHelp { margin: -.55rem 0 0; }
+.fieldset { padding: 0; margin: 0; border: 0; }
+.fieldset legend, .matches legend { padding: 0; font-size: .875rem; font-weight: 650; }
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .25rem;
+  margin-top: .35rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--paper);
+}
+.segments label { position: relative; cursor: pointer; }
+.segments input, .srOnly {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.segments span {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.35rem; padding: .35rem .8rem; border: 1px solid transparent; border-radius: .4rem;
+  color: var(--muted);
+}
+.segments input:checked + span { color: var(--accent-dark, var(--accent)); border-color: var(--line); background: var(--surface); }
+.segments input:focus-visible + span, .source:focus-visible, .steps summary:focus-visible, .stopList summary:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+.matches { margin: 0; padding: .5rem .8rem; border: 1px solid var(--line); }
+.matches legend { padding: 0 .25rem; }
+.check { display: flex; align-items: flex-start; gap: .6rem; font-size: .9rem; line-height: 1.45; font-weight: 500; cursor: pointer; }
+.check input { flex: none; margin: .17rem 0 0; }
+.matches .check { padding: .4rem 0; }
+.consent { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+.consent p { margin: .45rem 0 0; font-size: .8rem; }
+.submit { justify-content: center; justify-self: start; }
+.external { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.external p { margin: 0 0 .35rem; }
+.links, .attribution { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+.source { display: inline-flex; width: fit-content; color: var(--accent-dark, var(--accent)); font-size: .83rem; font-weight: 650; }
+.source svg { opacity: .85; }
+.block { border-top: 1px solid var(--line); padding: 1rem 0; }
+.block:last-child { padding-bottom: 0; }
+.block h3, .routeCard h3 { margin: 0 0 .4rem; font-size: 1.03rem; }
+.block p { margin: .35rem 0 .65rem; }
+.block .address { align-items: baseline; gap: .35rem; }
+.address svg { align-self: flex-start; margin-top: .2rem; color: var(--accent); }
+.building { font-weight: 650; }
+.facts { margin: .6rem 0; }
+.facts dt { font-weight: 650; font-size: .86rem; }
+.facts dd { margin: .1rem 0 .65rem; font-size: .91rem; }
+.textButton { padding: 0; background: transparent; color: var(--accent); text-decoration: underline; font-size: .85rem; border: 0; }
+.textButton:hover { background: transparent; color: var(--ink); }
+.resultFocus:focus { outline: none; }
+.resultFocus:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: .85rem; }
+.routeCard { margin: 1rem 0 0; padding: 1rem 0; border-top: 1px solid var(--line); }
+.routeCard h3 { font-size: 1.2rem; }
+.interval { margin: .25rem 0; font-variant-numeric: tabular-nums; }
+.metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
+  margin: .8rem 0; padding: .7rem .85rem; background: var(--paper); border-radius: .5rem;
+}
+.metrics dt { font-size: .75rem; color: var(--muted); }
+.metrics dd { margin: .15rem 0 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.steps { margin: .8rem 0; }
+.steps summary, .stopList summary { cursor: pointer; width: fit-content; color: var(--accent-dark, var(--accent)); font-weight: 600; }
+.timeline { margin: 1rem 0; padding: 0; list-style: none; }
+.leg { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); gap: .65rem; position: relative; padding-bottom: .9rem; }
+.leg p { margin: .12rem 0; }
+.leg:not(:last-child)::before { content: ""; position: absolute; width: 2px; background: var(--line); top: 1.75rem; bottom: 0; left: .82rem; }
+.legIcon { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; color: var(--accent); background: var(--tint, var(--paper)); border-radius: 50%; }
+.stopList { margin-top: .3rem; font-size: .85rem; }
+.stopList ol { padding-inline-start: 1.35rem; }
+.profileNote { margin: .7rem 0; padding: .65rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--paper); }
+.feedback { margin: .65rem 0 0; }
+.feedback:empty { margin: 0; }
+.attribution { padding-top: .8rem; border-top: 1px solid var(--line); }
+
+@media (max-width: 1100px) and (min-width: 901px), (max-width: 720px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .segments { display: flex; }
+  .segments label { flex: 1; }
+  .segments span { width: 100%; padding-inline: .32rem; }
+  .submit { width: 100%; }
+  .metrics { padding-inline: .55rem; }
+}
+@media (forced-colors: active) {
+  .segments input:checked + span { outline: 2px solid Highlight; }
+}
