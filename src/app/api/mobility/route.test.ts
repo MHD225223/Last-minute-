@@ -101,6 +101,7 @@ describe("POST /api/mobility", () => {
     expect(u.searchParams.get("fromPlace")).toBe("40.717367,-74.012178");
     expect(u.searchParams.get("pedestrianProfile")).toBe("WHEELCHAIR");
     expect(u.searchParams.get("useRoutedTransfers")).toBe("true");
+    expect(u.searchParams.get("detailedTransfers")).toBe("true");
     expect(u.searchParams.has("time")).toBe(true);
     expect(String(target)).not.toContain("forwarded");
     expect(new Headers(init?.headers).get("User-Agent")).toMatch(/DegreePathCopilot\/[\d.]+ \(https:\/\//);

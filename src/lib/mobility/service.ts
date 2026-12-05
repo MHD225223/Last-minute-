@@ -115,7 +115,7 @@ export async function handleMobility(raw: unknown, signal: AbortSignal): Promise
   url.search = new URLSearchParams({
     fromPlace: [start.lat, start.lon].join(","), toPlace: [destination.lat, destination.lon].join(","),
     time, arriveBy: String(arriveBy), pedestrianProfile: input.wheelchair ? "WHEELCHAIR" : "FOOT",
-    useRoutedTransfers: "true", directModes: "", detailedTransfers: "false",
+    useRoutedTransfers: "true", directModes: "", detailedTransfers: "true",
     numItineraries: "2", maxItineraries: "3", searchWindow: "1800",
   }).toString();
   const payload = await readProvider(url, 1_000_000, signal);

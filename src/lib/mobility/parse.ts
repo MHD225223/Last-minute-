@@ -1,4 +1,5 @@
 import type { AddressMatch, Itinerary, Leg, Point } from "./types";
+import { walkingGeometryMeters } from "./walking-geometry";
 
 export function record(value: unknown): Record<string, unknown> | undefined {
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
@@ -38,7 +39,23 @@ function instant(value: unknown): string | null {
 }
 
 function nonnegative(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+  return typeof value === "number" && value >= 0 && value <= Number.MAX_SAFE_INTEGER ? value : null;
+}
+
+function legDistance(leg: Record<string, unknown>, walking: boolean): Pick<Leg, "meters" | "walkDistanceSource"> {
+  const reported = nonnegative(leg.distance);
+  if (!walking || reported !== null) {
+    return { meters: reported, walkDistanceSource: walking ? "provider" : null };
+  }
+  if (Array.isArray(leg.steps) && leg.steps.length > 0 && leg.steps.length <= 10_000) {
+    const distances = leg.steps.map((step) => nonnegative(record(step)?.distance));
+    if (distances.every((distance) => distance !== null)) {
+      const sum = distances.reduce((total, distance) => total + distance, 0);
+      if (sum > 0 && nonnegative(sum) !== null) return { meters: sum, walkDistanceSource: "steps" };
+    }
+  }
+  const meters = walkingGeometryMeters(record(leg.legGeometry));
+  return { meters, walkDistanceSource: meters === null ? null : "geometry" };
 }
 
 const transitModes = new Set([
@@ -58,7 +75,7 @@ function parseLeg(raw: unknown): Leg | null {
   return {
     mode, walking: mode === "WALK",
     from: label(from?.name), to: label(to?.name),
-    start: instant(leg.startTime), end: instant(leg.endTime), meters: nonnegative(leg.distance),
+    start: instant(leg.startTime), end: instant(leg.endTime), ...legDistance(leg, mode === "WALK"),
     line: label(leg.routeShortName) ?? label(leg.displayName) ?? label(leg.routeLongName),
     headsign: label(leg.headsign), agency: label(leg.agencyName),
     realtime: leg.realTime === true ? true : leg.realTime === false && leg.scheduled !== false ? false : null,
@@ -84,12 +101,13 @@ function itinerary(raw: unknown): Itinerary | null {
   }
   if (!legs.some((leg) => !leg.walking)) return null;
   const walks = legs.filter((leg) => leg.walking);
-  const walkingMeters = walks.length && walks.every((leg) => leg.meters !== null)
-    ? Math.round(walks.reduce((sum, leg) => sum + (leg.meters ?? 0), 0)) : null;
+  const measured = walks.map((leg) => leg.meters).filter((meters) => meters !== null);
+  const knownWalkingMeters = measured.length ? nonnegative(Math.round(measured.reduce((sum, meters) => sum + meters, 0))) : null;
+  const walkingMeters = measured.length === walks.length ? knownWalkingMeters : null;
   const transfers = nonnegative(trip.transfers);
   return {
     departure, arrival, minutes: Math.ceil((Date.parse(arrival) - Date.parse(departure)) / 60_000),
-    walkingMeters, transfers: transfers !== null && Number.isSafeInteger(transfers) ? transfers : null, legs,
+    walkingMeters, knownWalkingMeters, transfers: transfers !== null && Number.isSafeInteger(transfers) ? transfers : null, legs,
   };
 }
 
