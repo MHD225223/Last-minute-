@@ -86,7 +86,13 @@ function parseMeetings(times: string[], dates: string[], sectionCode: string) {
       });
     }
   }
-  return { meetings, incomplete };
+  // Co-taught source rows can repeat an identical attendance obligation per instructor.
+  const uniqueMeetings = [
+    ...new Map(
+      meetings.map((meeting) => [JSON.stringify(meeting), meeting]),
+    ).values(),
+  ];
+  return { meetings: uniqueMeetings, incomplete };
 }
 
 /** Parse the published HTML form results, not an assumed public API. */

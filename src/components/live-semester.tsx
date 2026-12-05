@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { CunyMeetings } from "./cuny-meetings";
 import type { CunySection } from "@/lib/cuny/types";
 import {
   PLAN_KEY,
@@ -143,6 +144,8 @@ export function LiveSemester() {
           onClick={() => {
             try {
               localStorage.removeItem(PLAN_KEY);
+              loadId.current++;
+              setLoading(false);
               setSelected([]);
               setSections([]);
               setErrors([]);
@@ -210,14 +213,7 @@ export function LiveSemester() {
           {section.seatStatus !== "open" && (
             <p className="warning">A seat is not confirmed for this section.</p>
           )}
-          <ul className="meetings">
-            {section.meetingText.map((meeting, index) => (
-              <li key={index}>
-                {meeting} · {section.dateText[index] ?? "Dates unknown"} ·{" "}
-                {section.rooms[index] ?? "Room unknown"}
-              </li>
-            ))}
-          </ul>
+          <CunyMeetings section={section} />
           <p>
             Instructor(s): {section.instructors.join("; ") || "Not supplied"}
           </p>
