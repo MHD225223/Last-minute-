@@ -1,5 +1,10 @@
+import { rootCertificates } from "node:tls";
 import { load } from "cheerio";
+import { Agent, fetch } from "undici";
+import { SECTIGO_OV_R36 } from "./certificates";
 import { parseIncomingRules } from "./transfer-parser";
+// Trust Node's roots plus the intermediate that explorer.cuny.edu leaves out of its chain.
+const explorer = new Agent({ connect: { ca: [...rootCertificates, SECTIGO_OV_R36] } });
 const BASE = "https://explorer.cuny.edu/";
 const stored = new Map<string, { until: number; value: Promise<unknown> }>();
 async function cached<T>(key: string, loader: () => Promise<T>): Promise<T> {
@@ -22,7 +27,7 @@ async function source(path: string, body?: URLSearchParams) {
     body,
     redirect: "error",
     signal: AbortSignal.timeout(20000),
-    cache: "no-store",
+    dispatcher: explorer,
   });
   if (!response.ok) throw new Error("Transfer Explorer is unavailable.");
   const reader = response.body?.getReader();

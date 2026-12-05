@@ -24,6 +24,7 @@ export function parseIncomingRules(
   $("#nav-rules > .tab-pane").each((_, pane) => {
     const rule: IncomingRule = { home: [], hosts: [] };
     let mode: "home" | "hosts" | undefined;
+    let unreadableHost = false;
     $(pane)
       .children()
       .each((_, child) => {
@@ -44,14 +45,13 @@ export function parseIncomingRules(
         const courseCodes = $(child)
           .find(".card-header strong")
           .toArray()
-          .map((el) => tidy($(el).text()))
+          // Some colleges write the subject with a trailing dot, e.g. "ENGL. 1012".
+          .map((el) => tidy($(el).text()).replace(/^([A-Z][A-Z0-9&]*)\.(?=\s)/, "$1"))
           .filter((code) => /^[A-Z][A-Z0-9&]*\s+\S+/.test(code));
-        if (
-          !collegeId ||
-          !collegeName ||
-          !courseCodes.length ||
-          (mode === "home" && collegeId !== homeCollegeId)
-        )
+        const incomplete = !collegeId || !collegeName || !courseCodes.length;
+        // Drop the whole rule (never part of a course combination) so the other rules still appear.
+        if (mode === "hosts" && incomplete) { unreadableHost = true; return; }
+        if (incomplete || (mode === "home" && collegeId !== homeCollegeId))
           throw new Error(
             "A source equivalency record is incomplete or points to another home college.",
           );
@@ -82,7 +82,7 @@ export function parseIncomingRules(
       });
     if (!rule.home.length)
       throw new Error("The receiving course evidence is missing.");
-    groups.push(rule);
+    if (!unreadableHost) groups.push(rule);
   });
   return groups;
 }

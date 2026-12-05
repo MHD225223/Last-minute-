@@ -19,4 +19,14 @@ describe("incoming CUNY equivalencies", () => {
       ),
     ).toThrow();
   });
+  it("reads dotted subject codes and drops only an unreadable rule, never part of a combination", () => {
+    const card = (code: string, college: string, id: string, subject: string) =>
+      `<div class="card"><h3 class="card-header"><strong>${code}</strong><span class="g-color-orange">${college}</span></h3><div class="card-block"><div class="small">Credits: 3</div><div class="small">Prerequisite: prior course</div><div data-institution="${id}" data-institutionname="${college}" data-subject="${subject}"></div></div></div>`;
+    const home = card("ENG 201", "Borough of Manhattan CC", "BMC01", "ENG");
+    const pane = (hosts: string) => `<div class="tab-pane"><h2>This is the credit that will be given upon transfer...</h2>${home}<h2>..If this course is taken</h2>${hosts}</div>`;
+    const html = `<div id="nav-rules">${pane(card("ENGL. 1012", "Brooklyn College", "BKL01", "ENGL"))}${pane(card("ENG 102", "Hunter College", "HTR01", "ENGL") + '<div class="card"><h3 class="card-header">Unreadable</h3><div class="card-block"></div></div>')}</div>`;
+    const rules = parseIncomingRules(html, "BMC01");
+    expect(rules).toHaveLength(1);
+    expect(rules[0].hosts[0].courseCodes).toEqual(["ENGL 1012"]);
+  });
 });
