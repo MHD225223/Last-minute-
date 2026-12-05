@@ -1,4 +1,4 @@
-import { SemesterPlanner } from "@/components/semester-planner";
+import { LiveSemester } from "@/components/live-semester";
 export default function PlanPage() {
-  return <SemesterPlanner />;
+  return <LiveSemester />;
 }
