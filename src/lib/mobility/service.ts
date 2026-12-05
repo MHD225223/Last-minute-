@@ -1,5 +1,5 @@
 import { getCampus } from "./campuses";
-import { nycPoint, parseAddresses, parseItineraries, record } from "./parse";
+import { cancelledPlanReason, nycPoint, parseAddresses, parseItineraries, record } from "./parse";
 import { MobilityError, resolveTiming } from "./time";
 import type { MobilityResponse, Timing } from "./types";
 
@@ -119,8 +119,10 @@ export async function handleMobility(raw: unknown, signal: AbortSignal): Promise
     numItineraries: "2", maxItineraries: "3", searchWindow: "1800",
   }).toString();
   const payload = await readProvider(url, 1_000_000, signal);
+  const itineraries = parseItineraries(payload, time, arriveBy);
   return {
     kind: "plan", collegeId: destination.id, arriveBy, requestedTime: time, wheelchair: input.wheelchair,
-    checkedAt: new Date().toISOString(), itineraries: parseItineraries(payload, time, arriveBy),
+    checkedAt: new Date().toISOString(), itineraries,
+    emptyReason: itineraries.length ? null : cancelledPlanReason(payload),
   };
 }

@@ -6,16 +6,26 @@ const url = "http://localhost/api/mobility";
 const liveFetch = vi.fn<typeof fetch>();
 const plan = { consent: true, action: "plan", origin: { kind: "campus", collegeId: "BMC01" },
   collegeId: "QNS01", timing: { kind: "now" }, wheelchair: false };
+const departure = "2026-12-05T08:13:00Z";
+const parkchester = {
+  mode: "WALK", from: { name: "HUGH J GRANT CIR/CROSS BRONX SERVICE RD" }, to: { name: "Parkchester" },
+  duration: 120, legGeometry: { points: "", precision: 6, length: 0 },
+};
+const queensTrip = { startTime: departure, endTime: "2026-12-05T09:42:00Z", transfers: 1,
+  legs: [{ mode: "WALK", distance: 672 }, { mode: "BUS", displayName: "Q44-SBS" }, parkchester,
+    { mode: "SUBWAY", displayName: "6" }, { mode: "WALK", distance: 85 }] };
 function post(body: unknown) {
   return POST(new Request(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }));
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-05T07:55:00Z"));
   liveFetch.mockReset();
   vi.stubGlobal("fetch", liveFetch);
   vi.stubEnv("MOBILITY_TRANSITOUS_ENABLED", "true");
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("POST /api/mobility", () => {
   it("requires explicit consent and rejects cross-site requests before any upstream call", async () => {
@@ -31,7 +41,7 @@ describe("POST /api/mobility", () => {
     ["127.0.0.1:3014", "http://127.0.0.1:3014"],
     ["[::1]:3014", "http://[::1]:3014"],
   ])("accepts the actual request Host %s without browser metadata", async (host, origin) => {
-    liveFetch.mockResolvedValue(Response.json({ itineraries: [] }));
+    liveFetch.mockResolvedValue(Response.json({ itineraries: [queensTrip] }));
     const res = await POST(new Request("http://localhost:3014/api/mobility", { method: "POST",
       headers: { Origin: origin, Host: host, "Content-Type": "application/json" }, body: JSON.stringify(plan) }));
     expect(res.status).toBe(200);
@@ -90,10 +100,11 @@ describe("POST /api/mobility", () => {
     expect(result.headers.get("cache-control")).toContain("no-store");
   });
   it("sends only locations and routing choices to the production MOTIS endpoint and never relaxes wheelchair routing", async () => {
-    liveFetch.mockResolvedValue(Response.json({ itineraries: [] }));
+    liveFetch.mockResolvedValue(Response.json({ itineraries: [queensTrip] }));
     const result = await post({ ...plan, wheelchair: true, address: "must never be forwarded" });
     const parsed = await result.json();
-    expect(parsed).toMatchObject({ kind: "plan", wheelchair: true, collegeId: "QNS01", itineraries: [] });
+    expect(parsed).toMatchObject({ kind: "plan", wheelchair: true, collegeId: "QNS01", emptyReason: null,
+      itineraries: [{ minutes: 89, walkingMeters: null, knownWalkingMeters: 757 }] });
     expect(liveFetch).toHaveBeenCalledOnce();
     const [target, init] = liveFetch.mock.calls[0];
     const u = new URL(String(target));
@@ -107,6 +118,48 @@ describe("POST /api/mobility", () => {
     expect(new Headers(init?.headers).get("User-Agent")).toMatch(/DegreePathCopilot\/[\d.]+ \(https:\/\//);
     expect(init?.signal).toBeInstanceOf(AbortSignal);
     expect(result.headers.get("cache-control")).toContain("no-store");
+  });
+  it("excludes all three cancelled walking connections and never requests basic transfers", async () => {
+    const rejected = [
+      { ...parkchester, cancelled: true },
+      { ...parkchester, from: { ...parkchester.from, cancelled: true } },
+      { ...parkchester, to: { ...parkchester.to, cancelled: true } },
+    ].map((walk) => ({ ...queensTrip, legs: queensTrip.legs.map((leg) => leg === parkchester ? walk : leg) }));
+    liveFetch.mockResolvedValueOnce(Response.json({ itineraries: rejected }));
+    const result = await post({ ...plan, origin: { kind: "campus", collegeId: "QNS01" }, collegeId: "HTR01",
+      wheelchair: true, timing: { kind: "arrive", localTime: "2026-12-05T05:00", bufferMinutes: 10 } });
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ requestedTime: "2026-12-05T09:50:00.000Z", arriveBy: true,
+      wheelchair: true, emptyReason: "cancelled-walk", itineraries: [] });
+    expect(liveFetch).toHaveBeenCalledOnce();
+    expect(new URL(String(liveFetch.mock.calls[0][0])).searchParams.get("detailedTransfers")).toBe("true");
+  });
+  it.each([
+    { candidates: [], reason: null },
+    { candidates: [{ ...queensTrip, cancelled: true }], reason: "cancelled" },
+    { candidates: [{ ...queensTrip, cancelled: true }, { ...queensTrip, legs: [] }], reason: null },
+  ])("distinguishes reported cancellations from empty or unusable results", async ({ candidates, reason }) => {
+    liveFetch.mockResolvedValueOnce(Response.json({ itineraries: candidates }));
+    const res = await post(plan);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ emptyReason: reason, itineraries: [] });
+    expect(liveFetch).toHaveBeenCalledOnce();
+  });
+  it("keeps the usable detailed trip when another candidate has a cancelled connection", async () => {
+    const daytime = { startTime: "2026-12-05T15:08:00Z", endTime: "2026-12-05T16:08:00Z", transfers: 1,
+      legs: [{ mode: "WALK", distance: 568 }, { mode: "BUS", displayName: "QM4" }, { mode: "WALK", distance: 131 },
+        { mode: "BUS", displayName: "M2" }, { mode: "WALK", distance: 311 }] };
+    liveFetch.mockResolvedValueOnce(Response.json({ itineraries: [{ ...queensTrip, cancelled: true }, daytime] }));
+    const data = await (await post(plan)).json();
+    expect(data).toMatchObject({ emptyReason: null, itineraries: [{ minutes: 60, transfers: 1, walkingMeters: 1010 }] });
+    expect(liveFetch).toHaveBeenCalledOnce();
+  });
+  it("does not retry a provider error or a malformed result", async () => {
+    liveFetch.mockResolvedValueOnce(new Response(null, { status: 429 }));
+    expect((await post(plan)).status).toBe(429);
+    liveFetch.mockResolvedValueOnce(Response.json({}));
+    expect((await post(plan)).status).toBe(502);
+    expect(liveFetch).toHaveBeenCalledTimes(2);
   });
   it("bounds streamed and declared response sizes without echoing upstream content", async () => {
     liveFetch.mockResolvedValueOnce(Response.json({ features: [], notes: "x".repeat(70_000) }));
