@@ -1,0 +1,54 @@
+# Handoff: PathPilot (Claude → Codex)
+
+Branch: `claude/work` · Date: 2026-12-04
+
+## Challenge in one paragraph
+
+Build **PathPilot**, a responsive website that helps CUNY students pick next-semester courses and find equivalent classes at other CUNY colleges that fit their degree requirements, schedule, commute, and accessibility needs. It includes a DegreeWorks PDF reader, an AI assistant that explains results grounded in app records, and saved plans with ePermit guidance. Full requirements are in [`docs/PathPilot-Build-Plan.md`](docs/PathPilot-Build-Plan.md). Treat that file as the spec.
+
+## Rules that must not be broken
+
+- **Code decides, the model explains.** Equivalency lookups, prerequisite checks, credits, conflicts and ranking all run in TypeScript. The AI never invents courses, mappings, seats or approvals.
+- **Equivalencies are directional and explicit.** A similar title isn't a mapping, and A→B doesn't imply B→A. A mapping isn't an offered section.
+- **Unknown stays unknown.** Missing meeting, seat, travel or access data goes into a "Needs confirmation" group. It never becomes zero or a confirmed match.
+- **Hard constraints come before preferences.** A conflict, missing prerequisite or missing equivalency can't be outscored. Ties are broken the same way every time.
+- **Label demo data.** All prototype data is fictional and shows "Demo data" wherever it appears.
+- **No secrets or real student data in git.** Use `.env.local` (already ignored by `.gitignore`) and commit only `.env.example`.
+
+## Current progress
+
+- [x] Requirements captured in `docs/PathPilot-Build-Plan.md`
+- [x] `.gitignore` covering env files, keys, Supabase temp files, uploads and build output
+- [ ] No application code yet. Next.js isn't scaffolded and there are no fixtures or tests.
+
+## How to run
+
+There's nothing to run yet. After task 1 below, the expected commands are:
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values locally; never commit
+npm run dev                  # http://localhost:3000
+npm test
+```
+
+Node 20+ is recommended. The prototype needs no API keys until the AI phase (4).
+
+## Suggested tasks for Codex, in order
+
+1. **Scaffold.** `create-next-app` with TypeScript, App Router, ESLint and Vitest. Add `.env.example` with placeholder names only. Lay out folders following plan §6: `src/app` (screens and route handlers), `src/lib/rules`, `src/lib/equivalency`, `src/lib/schedule`, `src/lib/ranking`, `src/lib/ai`, `src/lib/data` (data-access interface), `data/fixtures/demo/`.
+2. **Types and fixtures.** Define TypeScript types for the plan §4 records (Course, Equivalency, Section/Meeting, Plan, Evidence and so on). Create versioned demo JSON: 3–4 fictional colleges, directional mappings, and term sections that include deliberate conflicts, a mapping with no section, a section with missing meetings, and a linked lab.
+3. **Phase 1, course search.** Data-access interface over the fixtures, equivalency search (direction and effective dates), section lookup per term, plus the Start, Course Search and Course Details screens. Write tests for acceptance checks 1–3 first.
+4. **Phase 2, schedule and ranking.** Blocked-time input, a date-aware conflict checker (America/New_York, linked components), format filters, deterministic preference ranking, a "Needs confirmation" group, and a comparison table. Tests for checks 6, 8 and 9.
+5. **Phase 3, planner.** A fictional sample audit plus manual entry, a review screen, prerequisite and corequisite checks with conditional handling for in-progress courses, next-semester suggestions, and whole-plan revalidation. Tests for checks 4, 5 and 7.
+6. Then Phases 4–6 as written in the plan (AI assistant, print export and ePermit checklist, accessibility pass, then a Supabase pilot with RLS for check 12).
+
+## Open questions for the project owner
+
+- What's the deadline and how is it judged or submitted? This decides how far past Phase 3 to go.
+- Which AI provider, and who supplies the API key?
+- Is deployment required (for example Vercel), or is a local demo enough?
+
+## Working agreement
+
+Claude works on `claude/work`. Keep PRs small and per phase, and update the Current progress section of this file when you finish a task.
