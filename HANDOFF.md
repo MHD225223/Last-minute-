@@ -19,20 +19,25 @@ Build **PathPilot**, a responsive website that helps CUNY students pick next-sem
 
 - [x] Requirements captured in `docs/PathPilot-Build-Plan.md`
 - [x] `.gitignore` covering env files, keys, Supabase temp files, uploads and build output
-- [ ] No application code yet. Next.js isn't scaffolded and there are no fixtures or tests.
+- [x] Task 1 (scaffold): Next.js 16 + TypeScript + ESLint + Vitest, folder layout from plan §6, `.env.example`
+- [x] Task 2 (started): core record types in `src/lib/data/types.ts`, demo fixture in `data/fixtures/demo/catalog.json` (3 colleges, 1 directional mapping, 1 section)
+- [x] Task 3 (started): directional equivalency search in `src/lib/equivalency/search.ts` with 6 passing tests covering acceptance checks 1-3, effective dates, term filtering and stable ordering
+- [ ] Still to do in tasks 2-3: fixtures with deliberate conflicts, a mapping with no section, a section with missing meetings and a linked lab. Also the data-access interface and the Course Search and Course Details screens. The home page is a placeholder.
 
 ## How to run
 
-There's nothing to run yet. After task 1 below, the expected commands are:
+
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in values locally; never commit
+cp .env.example .env.local   # optional for now; never commit real values
 npm run dev                  # http://localhost:3000
-npm test
+npm test                     # Vitest
+npm run lint
+npx tsc --noEmit             # run `npx next typegen` first on a fresh clone
 ```
 
-Node 20+ is recommended. The prototype needs no API keys until the AI phase (4).
+Node 22+ is required (Vitest 5 and `@types/node` 22). The prototype needs no API keys until the AI phase (4).
 
 ## Suggested tasks for Codex, in order
 
