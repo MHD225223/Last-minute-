@@ -1,38 +1,23 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import "@fontsource-variable/dm-sans";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
+import { AppNavigation } from "@/components/workspace/navigation";
+import { CopilotPanel } from "@/components/copilot/panel";
+
 export const metadata: Metadata = {
-  title: "PathPilot | Your next course",
-  description:
-    "Search real CUNY class listings, compare sections, and plan your next semester.",
+  title: { default: "Degree Path Copilot | Student workspace", template: "%s | Degree Path Copilot" },
+  description: "Plan your degree, find equivalent CUNY courses, and compare classes around your commitments.",
 };
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <header className="header">
-          <Link className="brand" href="/">
-            <span aria-hidden="true">↗</span> PathPilot
-          </Link>
-          <nav aria-label="Main navigation">
-            <Link href="/search">Course search</Link>
-            <Link href="/equivalencies">Find equivalents</Link>
-            <Link href="/plan">My semester</Link>
-            <span className="badge">CUNY listings</span>
-          </nav>
-        </header>
-        {children}
-        <footer className="container footer">
-          Built around your next step.{" "}
-          <span>CUNY Global Search · America/New_York</span>
-        </footer>
+        <a className="skip" href="#main">Skip to content</a>
+        <AppNavigation />
+        <div className="workspace-content">{children}</div>
+        <CopilotPanel />
       </body>
     </html>
   );

@@ -1,0 +1,84 @@
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(31rem, 100vw);
+  max-width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: -1rem 0 3rem rgb(32 27 49 / 10%);
+}
+.drawer[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.drawer::backdrop { background: rgb(27 23 43 / 32%); }
+.header, .settings, .composer, .scroll { padding-inline: clamp(1rem, 4vw, 1.5rem); }
+.header {
+  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+  padding-block: max(.9rem, env(safe-area-inset-top)) .8rem; border-bottom: 1px solid var(--line);
+}
+.identity, .language, .links a, .references a, .toast, .toast button { display: flex; align-items: center; }
+.identity { gap: .65rem; min-width: 0; }
+.identity h2 { margin: 0; font-size: 1.22rem; line-height: 1.22; letter-spacing: -.035em; }
+.identity h2:focus { outline: none; }
+.mark { display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; background: var(--tint); color: var(--accent-dark); border-radius: .65rem; }
+.iconButton, .toast button { background: transparent; color: var(--ink); }
+.iconButton { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: .4rem; border: 0; }
+.drawer .iconButton:hover:not(:disabled), .toast button:hover:not(:disabled) { background: var(--tint); }
+.settings { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .45rem; background: var(--paper); border-bottom: 1px solid var(--line); }
+.service, .modelNote, .pending { color: var(--muted); font-size: .8rem; }
+.language { flex: none; gap: .25rem; color: var(--muted); }
+.drawer .language select { border: 0; display: inline-block; background: transparent; color: var(--ink); padding: .25rem .1rem; margin: 0; width: auto; min-height: 2.4rem; font-size: .82rem; }
+.scroll { overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; min-height: 0; padding-block: 1.25rem; }
+.welcome h3 { margin: .35rem 0 1rem; font-size: 1.2rem; line-height: 1.3; }
+.prompts { display: grid; gap: .5rem; }
+.drawer .prompts button { display: grid; grid-template-columns: auto 1fr auto; gap: .65rem; align-items: center; text-align: start; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); color: var(--ink); padding: .8rem; min-height: 2.75rem; }
+.drawer .prompts button:hover:not(:disabled) { background: var(--tint); border-color: var(--accent); }
+.prompts svg { color: var(--accent-dark); }
+.references { margin-top: 1.15rem; border-top: 1px solid var(--line); font-size: .85rem; }
+.references summary { color: var(--muted); font-weight: 600; cursor: pointer; padding: .75rem .1rem; }
+.references a { width: fit-content; gap: .25rem; padding-block: .3rem; }
+.log, .turn { display: grid; gap: 1rem; }
+.turn { min-width: 0; gap: .8rem; }
+.turn + .turn { border-top: 1px solid var(--line); padding-top: 1rem; }
+.question { justify-self: end; max-width: 93%; margin: 0; padding: .55rem .85rem; border-radius: .85rem .85rem .2rem .85rem; color: var(--accent-dark); background: var(--tint); font-weight: 550; overflow-wrap: anywhere; }
+.answer, .composer { font-size: .91rem; }
+.byline { margin: 0; font-weight: 700; }
+.modelNote { margin: .1rem 0 .4rem; }
+.fact { margin-top: .85rem; padding-left: .7rem; border-left: 2px solid var(--line); }
+.factLabel { display: block; font-size: .74rem; font-weight: 700; color: var(--accent-dark); }
+.fact p { margin: .15rem 0 .2rem; line-height: 1.52; white-space: pre-line; overflow-wrap: anywhere; }
+.links { display: flex; gap: .2rem .8rem; flex-wrap: wrap; }
+.links a { min-height: 1.5rem; gap: .15rem; color: var(--accent-dark); font-size: .78rem; }
+.proposal { margin-top: .9rem; padding: .75rem; border: 1px solid var(--line); border-radius: .65rem; }
+.filterList { display: flex; flex-wrap: wrap; gap: .3rem .5rem; list-style: none; margin: 0 0 .55rem; padding: 0; }
+.filterList li { border-radius: .35rem; background: var(--paper); color: var(--ink); padding: .15rem .35rem; font-size: .8rem; overflow-wrap: anywhere; }
+.actionButton { min-height: 2.5rem; }
+.composer { padding-block: .7rem max(.85rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+.share { display: flex; align-items: flex-start; gap: .5rem; padding-block: .35rem; cursor: pointer; }
+.drawer .share input { appearance: auto; margin: .14rem 0 0; padding: 0; width: 1rem; height: 1rem; min-height: 0; flex: none; accent-color: var(--accent); }
+.share span { font-size: .79rem; line-height: 1.45; color: var(--muted); font-weight: 550; }
+.inputLabel { margin-top: .35rem; font-size: .84rem; }
+.inputRow { display: flex; gap: .5rem; align-items: flex-end; }
+.drawer .inputRow textarea { width: 100%; min-height: 2.65rem; max-height: 7.5rem; min-width: 0; resize: vertical; padding: .5rem .65rem; margin-top: .25rem; font-size: 1rem; line-height: 1.3; }
+.send { width: 2.75rem; height: 2.75rem; padding: .4rem; flex: none; }
+.stop { min-height: 2.75rem; padding: .4rem .6rem; }
+.issue { color: var(--warning); font-size: .82rem; margin-bottom: .3rem; }
+.toast { position: fixed; z-index: 50; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); max-width: calc(100% - 2rem); gap: .5rem; padding: .4rem .5rem .4rem .8rem; border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 .3rem 1.1rem rgb(32 27 49 / 15%); background: var(--surface); color: var(--ink); font-size: .85rem; }
+.toast button { gap: .25rem; min-height: 2.35rem; padding: .25rem .4rem; color: var(--accent-dark); }
+.drawer :is(button, input, textarea, select, summary, a):focus-visible, .toast button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 35rem) {
+  .drawer { width: 100%; border-left: 0; }
+  .scroll { scrollbar-gutter: auto; }
+}
+@media (max-height: 34rem) {
+  .header { padding-block: .2rem; }
+  .settings { padding-block: .1rem; }
+  .composer { padding-block: .25rem max(.35rem, env(safe-area-inset-bottom)); }
+  .drawer .inputRow textarea { height: 2.65rem; }
+}
