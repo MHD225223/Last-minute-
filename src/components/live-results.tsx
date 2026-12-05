@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CunyMeetings } from "./cuny-meetings";
 import type { CunySection } from "@/lib/cuny/types";
 import { PLAN_KEY, readSavedSections } from "@/lib/cuny/saved";
 import { meetingsConflict } from "@/lib/schedule/conflicts";
@@ -10,11 +11,13 @@ import type { Meeting } from "@/lib/data/types";
 export function LiveResults({
   sections,
   subjectId,
+  initialQuery = "",
 }: {
   sections: CunySection[];
   subjectId: string;
+  initialQuery?: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [openOnly, setOpenOnly] = useState(false);
   const [format, setFormat] = useState("");
   const [blocked, setBlocked] = useState<Meeting[]>([]);
@@ -216,14 +219,7 @@ export function LiveResults({
                 timeZone: "America/New_York",
               })}
             </p>
-            <ul className="meetings">
-              {section.meetingText.map((meeting, index) => (
-                <li key={index}>
-                  {meeting} · {section.dateText[index] ?? "Dates not supplied"}
-                  {section.rooms[index] ? ` · ${section.rooms[index]}` : ""}
-                </li>
-              ))}
-            </ul>
+            <CunyMeetings section={section} />
             <p className="muted">
               Instructor(s): {section.instructors.join("; ") || "Not supplied"}
             </p>
