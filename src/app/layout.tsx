@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "PathPilot | Your next course",
   description:
-    "Explore equivalent courses and plan your next semester. Fictional demonstration for CUNY students.",
+    "Search real CUNY class listings, compare sections, and plan your next semester.",
 };
 export default function RootLayout({
   children,
@@ -24,13 +24,13 @@ export default function RootLayout({
           <nav aria-label="Main navigation">
             <Link href="/search">Course search</Link>
             <Link href="/plan">My semester</Link>
-            <span className="badge">Demo data</span>
+            <span className="badge">CUNY listings</span>
           </nav>
         </header>
         {children}
         <footer className="container footer">
           Built around your next step.{" "}
-          <span>Fictional prototype · America/New_York</span>
+          <span>CUNY Global Search · America/New_York</span>
         </footer>
       </body>
     </html>
