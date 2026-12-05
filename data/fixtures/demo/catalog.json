@@ -1,0 +1,45 @@
+{
+  "_label": "Demo data: fictional records for prototyping only.",
+  "colleges": [
+    { "id": "col-home", "name": "Demo Home College", "origin": "demo" },
+    { "id": "col-host-a", "name": "Demo Host College A", "origin": "demo" },
+    { "id": "col-host-b", "name": "Demo Host College B", "origin": "demo" }
+  ],
+  "courses": [
+    { "id": "c-home-math101", "collegeId": "col-home", "code": "MATH 101", "title": "College Algebra", "credits": 3, "prerequisiteCourseIds": [], "corequisiteCourseIds": [], "origin": "demo" },
+    { "id": "c-a-math110", "collegeId": "col-host-a", "code": "MAT 110", "title": "College Algebra", "credits": 3, "prerequisiteCourseIds": [], "corequisiteCourseIds": [], "origin": "demo" },
+    { "id": "c-b-math105", "collegeId": "col-host-b", "code": "MA 105", "title": "College Algebra", "credits": 3, "prerequisiteCourseIds": [], "corequisiteCourseIds": [], "origin": "demo" }
+  ],
+  "equivalencies": [
+    {
+      "id": "eq-a110-to-h101",
+      "hostCourseId": "c-a-math110",
+      "homeCourseId": "c-home-math101",
+      "conditions": [],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null,
+      "evidenceId": "ev-demo-1",
+      "origin": "demo"
+    }
+  ],
+  "evidence": [
+    { "id": "ev-demo-1", "origin": "demo", "source": "demo-fixture", "fact": "Demo mapping: MAT 110 (Host A) is recognized as MATH 101 (Home).", "checkedAt": "2026-12-04T00:00:00Z" }
+  ],
+  "sections": [
+    {
+      "id": "s-a110-01",
+      "courseId": "c-a-math110",
+      "termId": "2027-spring",
+      "sectionCode": "01",
+      "delivery": "in-person",
+      "meetings": [
+        { "weekday": 1, "start": "10:00", "end": "11:15", "startDate": "2027-01-25", "endDate": "2027-05-10", "kind": "lecture" },
+        { "weekday": 3, "start": "10:00", "end": "11:15", "startDate": "2027-01-25", "endDate": "2027-05-10", "kind": "lecture" }
+      ],
+      "linkedSectionIds": [],
+      "seatStatus": "open",
+      "checkedAt": "2026-12-04T00:00:00Z",
+      "origin": "demo"
+    }
+  ]
+}
