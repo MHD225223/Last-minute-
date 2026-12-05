@@ -23,6 +23,7 @@ export default function RootLayout({
           </Link>
           <nav aria-label="Main navigation">
             <Link href="/search">Course search</Link>
+            <Link href="/equivalencies">Find equivalents</Link>
             <Link href="/plan">My semester</Link>
             <span className="badge">CUNY listings</span>
           </nav>
