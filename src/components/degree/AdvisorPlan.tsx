@@ -3,6 +3,9 @@ import Link from "next/link";
 import { degreeTermLabel, planDegree } from "@/lib/degree/plan";
 import { electiveQuestion, finderHref, statusLabels, type ReviewedRecord } from "@/lib/degree/record";
 import { PlanOrdering } from "./PlanOrdering";
+import { CreditRiskPanel, TransferOutlook } from "./CreditRisk";
+import { creditRisks } from "@/lib/degree/risk";
+import { GradRoadmap } from "./Roadmap";
 import type { DegreeDirectory } from "@/lib/degree/requests";
 
 export function AdvisorPlan({ record, publishedTerms, onApplyOrder }: {
@@ -10,6 +13,7 @@ export function AdvisorPlan({ record, publishedTerms, onApplyOrder }: {
 }) {
   const { terms, held, overview } = planDegree(record);
   const profile = record.profile;
+  const risk = creditRisks(record);
   function searchTerm(index: number) {
     const label = degreeTermLabel(profile.term, index);
     return publishedTerms.find(term => degreeTermLabel(term.name, 0) === label)?.id ?? (index === 0 ? profile.termId : "");
@@ -30,11 +34,13 @@ export function AdvisorPlan({ record, publishedTerms, onApplyOrder }: {
           </button>
         </div>
       </div>
+      <GradRoadmap record={record} terms={terms} held={held.length} />
       <dl className="degree-metrics">
         <div><dt>Credits in needed courses</dt><dd>{overview.remainingCredits ?? "Undetermined"}</dd></div>
         <div><dt>Proposed terms</dt><dd>{overview.terms}</dd></div>
-        <div><dt>Nonapplicable or unresolved credits</dt><dd>{overview.flaggedCredits ?? "Undetermined"}</dd></div>
+        <div><dt>Credits that may not count</dt><dd>{(risk.unknownCredits ? "≥ " : "") + risk.knownCredits}</dd></div>
       </dl>
+      <CreditRiskPanel record={record} />
       <p className="degree-plan-note">
         {profile.load !== null ? "Term limit of " + profile.load + " credits. " : "No credit limit selected. "}
         {terms.length > 1 && "Later terms assume spring and fall enrollment. "}
@@ -71,6 +77,7 @@ export function AdvisorPlan({ record, publishedTerms, onApplyOrder }: {
         <ul>{held.map(({ course, reasons }) => <li key={course.code}><strong>{course.code}</strong> — {reasons.join(" ")}</li>)}</ul>
       </section>}
       <PlanOrdering record={record} terms={terms} onApply={onApplyOrder} />
+      <TransferOutlook record={record} />
     </section>
   );
 }

@@ -1,0 +1,92 @@
+/* Design-review templates. Remove the ones you don't choose. */
+.theme-switcher { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 1000; display: flex; gap: .25rem; padding: .3rem; border-radius: 999px; background: rgba(20,20,30,.85); backdrop-filter: blur(8px); box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.theme-switcher button { background: transparent; color: #fff; border-radius: 999px; padding: .4rem .85rem; font-size: .8rem; }
+.theme-switcher button[aria-pressed="true"] { background: #fff; color: #111; }
+@media print { .theme-switcher { display: none; } }
+
+
+/* F · Soft Bold — the Original's calm with B's heavy type */
+html[data-theme="soft"] {
+  --ink: #1d1838; --muted: #5d5878; --paper: #f6f4fb; --surface: #ffffff; --line: #ebe7f5;
+  --accent: #5b3fd6; --accent-dark: #3c27a0; --tint: #efeaff; --warning: #a65b00;
+}
+html[data-theme="soft"] body { background: radial-gradient(1200px 600px at 85% -10%, #ffe7f3 0%, transparent 60%), radial-gradient(900px 500px at 10% 0%, #e6e9ff 0%, transparent 55%), var(--paper); }
+html[data-theme="soft"] h1 { font-weight: 800; letter-spacing: -.065em; background: linear-gradient(90deg, #1d1838, #5b3fd6 60%, #d14d8b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-theme="soft"] :is(.panel, .dashboard-panel) { border: 0; border-radius: 26px; box-shadow: 0 1px 2px rgba(29,24,56,.04), 0 18px 40px -12px rgba(91,63,214,.18); }
+html[data-theme="soft"] button:not(.theme-switcher button) { border-radius: 999px; }
+html[data-theme="soft"] button:not(.secondary):not(.degree-text-button):not(.theme-switcher button) { background: linear-gradient(135deg, #5b3fd6, #8b5cf6); box-shadow: 0 8px 20px -8px rgba(91,63,214,.6); }
+html[data-theme="soft"] .workspace-rail { background: rgba(255,255,255,.6); backdrop-filter: blur(12px); border: 0; }
+html[data-theme="soft"] .workspace-bar { background: transparent; border: 0; }
+html[data-theme="soft"] .workspace-links a[aria-current="page"] { border-radius: 999px; }
+html[data-theme="soft"] .degree-risk { border: 0; border-radius: 20px; background: linear-gradient(135deg, #fff6e5, #ffeef4); }
+html[data-theme="soft"] .degree-risk-list > li { border: 0; border-radius: 14px; }
+html[data-theme="soft"] .copilot-trigger, html[data-theme="soft"] .copilot-trigger * { color: #fff; }
+
+/* ===== Shared for the CUNY-blue templates: B's black outline + hard shadow on icons ===== */
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) {
+  --ink: #0b1a3a; --muted: #4a5670; --line: #dfe5f1;
+  --accent: #0033a1; --accent-dark: #00226b; --tint: #e6eeff; --warning: #a65b00;
+}
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) :is(.tile-icon, .mini-icon) { border: 2px solid #0b0b0b; box-shadow: 3px 3px 0 #0b0b0b; background: #e6eeff; color: #0033a1; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) :is(.degree-intake-icon, .degree-risk-head > svg, .degree-outlook > svg) { padding: .35rem; width: 2.4rem; height: 2.4rem; border: 2px solid #0b0b0b; border-radius: 10px; box-shadow: 3px 3px 0 #0b0b0b; background: #e6eeff; color: #0033a1; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .degree-risk-head > svg { background: #fff1d6; color: #a65b00; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .degree-hero { background: #0033a1; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .hero-photo::after { background: linear-gradient(90deg,#0033a1 0%,rgba(0,51,161,.5) 22%,rgba(0,34,107,.05) 55%), linear-gradient(0deg,rgba(0,20,60,.45),transparent 42%); }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .hero-copy em { color: #9fc0ff; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .hero-primary { background: #fff; color: #0033a1; border: 2px solid #0b0b0b; box-shadow: 3px 3px 0 #0b0b0b; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .workspace-links a[aria-current="page"] { background: #e6eeff; color: #0033a1; }
+
+/* G · Classic Blue — the Original's layout, F's soft cards, airy white */
+html[data-theme="g"] { --paper: #f7f9fd; --surface: #fff; }
+html[data-theme="g"] :is(.panel, .dashboard-panel) { border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 14px 34px -18px rgba(0,51,161,.28); }
+html[data-theme="g"] h1 { font-weight: 750; color: #0033a1; }
+html[data-theme="g"] button:not(.theme-switcher button) { border-radius: 999px; }
+html[data-theme="g"] .workspace-rail { background: #fff; }
+html[data-theme="g"] .workspace-links a[aria-current="page"] { border-left: 4px solid #0033a1; border-radius: 0 999px 999px 0; }
+
+/* H · Top Bar — sidebar becomes a blue top navigation; page titles sit in a blue band */
+@media (min-width: 1000px) {
+  html[data-theme="h"] { --rail-width: 0px; }
+  html[data-theme="h"] .workspace-rail { inset: 0 0 auto 0; width: 100%; height: 66px; flex-direction: row; align-items: center; gap: 1.5rem; padding: 0 2rem; background: #0033a1; border: 0; overflow: visible; }
+  html[data-theme="h"] .workspace-brand { margin: 0; color: #fff; }
+  html[data-theme="h"] .workspace-brand small { color: #9fc0ff; }
+  html[data-theme="h"] .workspace-links { flex-direction: row; align-items: center; gap: .25rem; }
+  html[data-theme="h"] .rail-group { display: flex; gap: .15rem; }
+  html[data-theme="h"] .rail-group p { display: none; }
+  html[data-theme="h"] .workspace-links a { color: #dbe6ff; min-height: 38px; padding: .4rem .75rem; border-radius: 999px; font-size: .84rem; }
+  html[data-theme="h"] .workspace-links a:hover { background: rgba(255,255,255,.12); }
+  html[data-theme="h"] .workspace-links a[aria-current="page"] { background: #fff; color: #0033a1; box-shadow: 3px 3px 0 #0b0b0b; border: 2px solid #0b0b0b; }
+  html[data-theme="h"] .workspace-links a.rail-source { margin: 0 0 0 auto; border: 0; padding-top: .4rem; }
+  html[data-theme="h"] .workspace-bar { margin-top: 66px; }
+}
+html[data-theme="h"] { --paper: #ffffff; --surface: #fff; }
+html[data-theme="h"] .container { width: min(1080px, 100%); }
+html[data-theme="h"] .page-head { background: linear-gradient(120deg, #0033a1, #1d5fd6); color: #fff; border-radius: 28px; padding: 2.2rem 2.4rem; border: 2px solid #0b0b0b; box-shadow: 6px 6px 0 #0b0b0b; }
+html[data-theme="h"] .page-head :is(h1, p) { color: #fff !important; }
+html[data-theme="h"] :is(.panel, .dashboard-panel) { border: 1px solid var(--line); border-radius: 24px; box-shadow: none; }
+html[data-theme="h"] button:not(.theme-switcher button) { border-radius: 999px; }
+
+/* I · Navy Studio — dark navy sidebar, graph-paper background, outlined cards with hard shadows */
+html[data-theme="i"] { --paper: #eef2fa; --surface: #fff; }
+html[data-theme="i"] body { background-color: #eef2fa; background-image: linear-gradient(#dde5f4 1px, transparent 1px), linear-gradient(90deg, #dde5f4 1px, transparent 1px); background-size: 28px 28px; }
+html[data-theme="i"] .workspace-rail { background: #001a57; border: 0; }
+html[data-theme="i"] :is(.workspace-brand, .rail-group p) { color: #fff; }
+html[data-theme="i"] .workspace-brand small { color: #8fb3ff; }
+html[data-theme="i"] .workspace-links a { color: #c5d4f5; }
+html[data-theme="i"] .workspace-links a:hover { background: rgba(255,255,255,.08); }
+html[data-theme="i"] .workspace-links a[aria-current="page"] { background: #fff; color: #001a57; border: 2px solid #0b0b0b; box-shadow: 3px 3px 0 #4d7fff; }
+html[data-theme="i"] .workspace-links a.rail-source { border-color: rgba(255,255,255,.15); }
+html[data-theme="i"] .workspace-bar { background: rgba(255,255,255,.85); backdrop-filter: blur(6px); }
+html[data-theme="i"] :is(.panel, .dashboard-panel) { border: 2px solid #0b0b0b; border-radius: 20px; box-shadow: 6px 6px 0 #0033a1; }
+html[data-theme="i"] h1 { font-weight: 800; letter-spacing: -.06em; }
+html[data-theme="i"] h1 em, html[data-theme="i"] .page-head h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.02em; font-size: clamp(2.6rem, 5vw, 4.3rem); }
+html[data-theme="i"] button:not(.theme-switcher button):not(.secondary):not(.degree-text-button) { border: 2px solid #0b0b0b; box-shadow: 3px 3px 0 #0b0b0b; border-radius: 12px; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .brand-compass { background: #0033a1; color: #fff; border: 2px solid #0b0b0b; box-shadow: 2px 2px 0 #0b0b0b; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .copilot-trigger { background: #0033a1; color: #fff; border: 2px solid #0b0b0b; box-shadow: 3px 3px 0 #0b0b0b; }
+html:is([data-theme="g"],[data-theme="h"],[data-theme="i"]) .copilot-trigger * { color: #fff; }
+@media (min-width: 1000px) {
+  html[data-theme="h"] .workspace-links a { white-space: nowrap; gap: 6px; padding: .4rem .6rem; }
+  html[data-theme="h"] .workspace-links a svg { display: none; }
+  html[data-theme="h"] .workspace-links a[aria-current="page"] svg { display: inline; }
+}
+html[data-theme="g"] .hero-copy h1 { color: #fff; }

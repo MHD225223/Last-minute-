@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Route } from "lucide-react";
 import type { TransferPath } from "@/lib/pathways/directory";
 import { useReviewedRecord } from "./use-reviewed-record";
@@ -7,7 +8,8 @@ import { useReviewedRecord } from "./use-reviewed-record";
 const bmccSource = "https://www.bmcc.cuny.edu/academics/advisement/transfer-information/articulation-agreements/";
 export function PathwayBrowser({ paths, observedAt, reviewed }: { paths: TransferPath[]; observedAt: string | null; reviewed: string }) {
   const [home, setHome] = useState("");
-  const [program, setProgram] = useState("");
+  const initialProgram = useSearchParams().get("program")?.slice(0, 100) ?? "";
+  const [program, setProgram] = useState(initialProgram);
   const [limit, setLimit] = useState(8);
   const recordMajor = useReviewedRecord()?.profile.major ?? "";
   const homes = [...new Set(paths.map(p => p.home))].sort();

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
-import { BookOpen, Check, LockKeyhole, NotebookPen, Pencil, Plus } from "lucide-react";
+import { BookOpen, Check, LockKeyhole, NotebookPen, Pencil, Plus, Sparkles } from "lucide-react";
 import { publishReviewedContext, readReviewedRecord, setReviewedRecord } from "@/lib/degree/overview";
 import { degreeTermLabel } from "@/lib/degree/plan";
 import { emptyProfile, MAX_COURSES, reviewRecord, toDraft, type DraftCourse, type ReviewedRecord } from "@/lib/degree/record";
+import { sampleRecord } from "@/lib/degree/sample";
 import { canApplyAuditChange, type DegreeDirectory } from "@/lib/degree/requests";
 import { AdvisorPlan, ReviewedCourses } from "./AdvisorPlan";
 import { AuditOrganizer } from "./AuditOrganizer";
@@ -69,6 +70,17 @@ function RecordWorkspace({ saved }: { saved: ReviewedRecord | null }) {
       : "The in-memory record was cleared. Your browser blocked tab storage. Close this tab to end its session.");
     focusAfterRender("degree-manual-action");
   }
+  function loadSample() {
+    const record = sampleRecord();
+    const stored = setReviewedRecord(record);
+    setReviewed(record);
+    setProfile(record.profile);
+    setRows(record.courses.map(toDraft));
+    setError("");
+    setMessage((stored ? "Loaded a fictional sample record." : "Loaded a fictional sample record until you reload.") +
+      " Use Clear record to start your own.");
+    focusAfterRender("degree-plan");
+  }
   function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!checked || reading) return;
@@ -119,6 +131,14 @@ function RecordWorkspace({ saved }: { saved: ReviewedRecord | null }) {
             {reviewed ? "Edit reviewed record" : "Add a course"}
           </button>
         </section>
+        {!reviewed && !rows.length && !reading && <section className="panel degree-intake-card degree-sample" aria-labelledby="degree-sample-title">
+          <Sparkles className="degree-intake-icon" aria-hidden="true" />
+          <h2 id="degree-sample-title">See it with a sample record</h2>
+          <p>Load a fictional BMCC Computer Science student to see a semester plan, credits that may not count, and transfer paths.</p>
+          <button type="button" className="secondary degree-icon-button" onClick={loadSample}>
+            <Sparkles size={16} aria-hidden="true" /> Try a sample record
+          </button>
+        </section>}
       </div>
       {reviewed ? <ReviewedCourses record={reviewed} /> :
         <form autoComplete="off" onSubmit={confirm} className="degree-no-print">
