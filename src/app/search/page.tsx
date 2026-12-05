@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import { CourseOptions } from "@/components/course-options";
 import { demoProvider } from "@/lib/data/provider";
-import { MeetingList, deliveryLabel } from "@/components/meeting-list";
 
 async function Search({
   searchParams,
@@ -60,8 +59,8 @@ async function Search({
       </form>
       <p className="notice">
         Demo data · 3 fictional colleges · Spring and Fall 2027. No live
-        enrollment, commute, or accessibility data. Schedule and prerequisite
-        checks are not yet available.
+        enrollment, commute, or accessibility data. Academic prerequisite checks
+        are not yet available.
       </p>
       {!valid ? (
         <section className="coverage">
@@ -81,19 +80,11 @@ async function Search({
           const options = mappings.flatMap((r) =>
             r.sections.map((section) => ({
               ...r,
-              section,
-              detail: demoProvider.getSection(section.id)!,
+              ...demoProvider.getSection(section.id)!,
+              collegeName: catalog.colleges.find(
+                (c) => c.id === r.hostCourse.collegeId,
+              )!.name,
             })),
-          );
-          const known = options.filter(
-            (o) =>
-              o.detail.uncertainties.length === 0 &&
-              o.equivalency.conditions.length === 0,
-          );
-          const uncertain = options.filter(
-            (o) =>
-              o.detail.uncertainties.length > 0 ||
-              o.equivalency.conditions.length > 0,
           );
           return (
             <section className="course-group" key={course.id}>
@@ -112,65 +103,15 @@ async function Search({
                   semester. Similar course titles do not establish equivalency.
                 </p>
               )}
-              {[
-                { title: "Offered sections", items: known },
-                { title: "Needs confirmation", items: uncertain },
-              ].map(
-                (group) =>
-                  group.items.length > 0 && (
-                    <div key={group.title}>
-                      <h3>
-                        {group.title}{" "}
-                        <span className="muted">({group.items.length})</span>
-                      </h3>
-                      {group.items.map((o) => (
-                        <article
-                          className="result"
-                          key={`${o.equivalency.id}-${o.section.id}`}
-                        >
-                          <div>
-                            <p className="muted">
-                              {
-                                catalog.colleges.find(
-                                  (c) => c.id === o.hostCourse.collegeId,
-                                )?.name
-                              }{" "}
-                              · Demo data
-                            </p>
-                            <h4>
-                              {o.hostCourse.code} · Section{" "}
-                              {o.section.sectionCode}
-                            </h4>
-                            <p>
-                              {deliveryLabel[o.section.delivery]} ·{" "}
-                              {o.hostCourse.credits} host credits · Seats:{" "}
-                              {o.section.seatStatus}
-                            </p>
-                            <MeetingList
-                              sections={[o.section, ...o.detail.linkedSections]}
-                            />
-                            <p className="muted">
-                              Recognized as {course.code} at your home college.
-                            </p>
-                            {[
-                              ...o.detail.uncertainties,
-                              ...o.equivalency.conditions,
-                            ].map((reason) => (
-                              <p className="warning" key={reason}>
-                                {reason}
-                              </p>
-                            ))}
-                          </div>
-                          <Link
-                            className="text-link"
-                            href={`/courses/${o.section.id}?home=${course.id}`}
-                          >
-                            View details →
-                          </Link>
-                        </article>
-                      ))}
-                    </div>
-                  ),
+              {options.length > 0 && (
+                <CourseOptions
+                  key={`${course.id}-${term}`}
+                  candidates={options}
+                  startDate={
+                    catalog.terms.find((t) => t.id === term)!.startDate
+                  }
+                  endDate={term === "2027-spring" ? "2027-05-31" : "2027-12-31"}
+                />
               )}
               {mappings
                 .filter((r) => r.sections.length === 0)
@@ -196,7 +137,7 @@ export default function Page(props: Parameters<typeof Search>[0]) {
     <Suspense
       fallback={
         <main id="main" className="container">
-          <p role="status">Loading course information?</p>
+          <p role="status">Loading course information...</p>
         </main>
       }
     >
