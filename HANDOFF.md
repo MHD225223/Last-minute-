@@ -56,4 +56,18 @@ Node 22+ is required (Vitest 5 and `@types/node` 22). The prototype needs no API
 
 ## Working agreement
 
+### Codex course-search handoff
+
+Branch: `codex/course-search`, based on `claude/work` commit `39431cd`.
+
+- Completed the fixture-backed provider contract, home-course code/title search, and term lookup.
+- Added Start, Course Search, and Course Details screens with fictional-data labels and responsive layouts.
+- Expanded fixtures with unknown meetings/seats, a required linked lab, a mapping without an offering, and overlapping Host A/Host B meetings for schedule tests.
+- Linked components are excluded from standalone equivalency results and displayed with their parent section.
+- Verified nine unit tests, ESLint, and a production build. Browser checks passed at 1440px and 390px for search, linked-lab details, no results, unavailable semester, missing section, and horizontal overflow; no browser exceptions.
+- Next owner can start Phase 2: availability input, date-aware conflicts across required components, format filtering, ranking, and comparison. Provider interface lives in `src/lib/data/provider.ts`; keep fixture changes compatible with existing search tests.
+- Course equivalency dates currently use the selected term start date. Full-session applicability, academic eligibility, travel, and access validation remain future work; current screens explicitly state these limits.
+
+The earlier Current progress and Suggested tasks sections describe Claude's starting point; tasks 2–3 now have the course-search slice above implemented.
+
 Claude works on `claude/work`. Keep PRs small and per phase, and update the Current progress section of this file when you finish a task.
