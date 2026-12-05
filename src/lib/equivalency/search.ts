@@ -15,7 +15,10 @@ export interface EquivalentResult {
 }
 
 function isEffective(eq: Equivalency, onDate: string): boolean {
-  return eq.effectiveFrom <= onDate && (eq.effectiveTo === null || onDate <= eq.effectiveTo);
+  return (
+    eq.effectiveFrom <= onDate &&
+    (eq.effectiveTo === null || onDate <= eq.effectiveTo)
+  );
 }
 
 /**
@@ -31,6 +34,11 @@ export function findEquivalents(
 ): EquivalentResult[] {
   const byId = new Map(catalog.courses.map((c) => [c.id, c]));
   const results: EquivalentResult[] = [];
+  const linkedIds = new Set(
+    catalog.sections
+      .filter((s) => s.termId === termId)
+      .flatMap((s) => s.linkedSectionIds),
+  );
 
   for (const eq of catalog.equivalencies) {
     if (eq.homeCourseId !== homeCourseId) continue; // direction: host -> home only
@@ -39,7 +47,10 @@ export function findEquivalents(
     const homeCourse = byId.get(eq.homeCourseId);
     if (!hostCourse || !homeCourse) continue;
     const sections = catalog.sections.filter(
-      (s) => s.courseId === hostCourse.id && s.termId === termId,
+      (s) =>
+        s.courseId === hostCourse.id &&
+        s.termId === termId &&
+        !linkedIds.has(s.id),
     );
     results.push({ equivalency: eq, hostCourse, homeCourse, sections });
   }
