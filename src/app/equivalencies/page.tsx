@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { getDirectory } from "@/lib/cuny/service";
 import {
@@ -33,6 +34,7 @@ async function Equivalencies({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await connection();
   const params = await searchParams;
   const value = (key: string) =>
     typeof params[key] === "string" ? params[key] : "";

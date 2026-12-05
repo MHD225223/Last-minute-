@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getDirectory, getSections, getSubjects } from "@/lib/cuny/service";
 import { LiveResults } from "@/components/live-results";
 
@@ -7,6 +8,7 @@ async function Search({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await connection();
   const params = await searchParams;
   const value = (key: string) =>
     typeof params[key] === "string" ? params[key] : "";
