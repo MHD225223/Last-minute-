@@ -1,5 +1,20 @@
 # Handoff: PathPilot (Claude → Codex)
 
+## Current direction: real application, not a demo
+
+The owner explicitly rejected stopping at a fictional prototype. Continue from **`codex/real-cuny-data`**. Older demo/scaffold notes below are historical and do not describe the default application anymore.
+
+- `/search` reads real CUNY Global Search choices and section results. `/equivalencies` reads real Transfer Explorer incoming rules and links host options to current-term Global Search sections. `/plan` saves public class identifiers locally and re-resolves them from the source before schedule checks.
+- Fixture-backed UI components have been removed. Fictional fixtures remain for regression tests only. No fallback from an unavailable source to fictional results exists.
+- Live verified case: CTY01 / 1272 / CMSC returned 61 sections; City College CSC 10000 (`045511/1`) returned three distinct incoming award groups and six host options, including combined-credit awards. Those counts are observations and must not be hardcoded.
+- Node runs with normal system CA trust (`--use-system-ca`). In this workstation's restricted environment Transfer Explorer additionally required network access outside the sandbox; certificate validation was never disabled.
+- Source adapters are in `src/lib/cuny/`. These follow published public website forms/AJAX requests, not a documented stable public API. Subject identifiers can differ: e.g. Transfer Explorer's `CSC` is Global Search's `CMSC`; the source metadata supplies that relationship.
+- Transfer effective dates, personal degree applicability, academic eligibility, linked enrollment requirements, and route/access facts remain unverified. Keep those limits visible. Never collapse multi-course source awards into single-course equivalencies.
+- 31 tests plus real browser checks passed for incoming mapping → host sections → add actual class → refresh saved semester, empty results, and mobile layout. The source image alt-text bug (closed seats labeled alt="Open") is covered; status title/filename take precedence.
+- Needed from the owner: first supported home college/program/catalog year; the Supabase project connection for private accounts; selected AI provider and server-side credentials. A Supabase integration was suggested but is not confirmed connected. Do not claim accounts, uploads, AI, or cloud persistence are already active.
+
+Use the current README for run commands and integration limitations. Next work should complete real student/program workflows once their data and service connections are known.
+
 Branch: `claude/work` · Date: 2026-12-04
 
 ## Challenge in one paragraph

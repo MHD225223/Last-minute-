@@ -1,49 +1,52 @@
 # PathPilot
 
-A responsive course explorer for the IA Innovation Challenge. Search a home-college course, browse directional equivalencies for a semester, and inspect offered sections and evidence.
+PathPilot searches **real CUNY class listings and incoming transfer rules**. The default application no longer uses fictional colleges, courses, mappings, or sections. Historical fixtures remain only for automated regression tests.
 
-All records are fictional and labeled **Demo data**. No account, audit upload, or API key is required.
+## Run
 
-## Run locally
-
-Use Node 22 or newer.
+Use Node 24 LTS or newer. The scripts enable Node's normal system certificate trust store; certificate verification is never disabled.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Choose **Explore courses**, then try `MATH 101` or `algebra` at Demo Home College for Spring 2027.
+Open http://localhost:3000.
+
+- **Course search:** choose a college and semester, load its subjects, then retrieve undergraduate sections. Filter course titles/codes, instruction mode, seat observations, and unavailable weekly times. Compare up to three sections and add public class identifiers to your semester.
+- **Find equivalents:** choose the home college, subject, and course. Incoming host-to-home rules come from CUNY Transfer Explorer. Multi-course combinations stay intact. Choose a semester and follow a host option to actual section results.
+- **My semester:** selected public class identifiers are saved on this browser. On load, they are re-resolved against the source before displaying meetings or checking overlaps. Print the proposed schedule or remove saved selections.
+
+## Verification
 
 ```sh
 npm test
 npm run lint
 npm run build
+npm start
 ```
 
-## What works
+31 tests cover existing academic-rule regression cases plus source-page parsing, real-form request semantics, malformed stored identifiers, transfer direction, and multi-course awards. Browser checks exercised a real incoming mapping to host sections, adding an actual class, reloading a saved semester, an empty filter, and mobile layouts. A live source check returned 61 City College computer science sections for Spring 2027; counts and seat status change over time.
 
-- Home-college code/title search and semester selection, with URL-based filters.
-- Explicit directional mappings checked against the selected term's start date.
-- Separate groups for offered sections, unknown meeting/seat information, and mappings without known sections.
-- Required linked labs shown with their parent section, never as standalone search choices.
-- Section details with credits, format, recorded meetings, seat observations, mapping conditions, and evidence.
-- Mobile layout, keyboard focus, a skip link, loading feedback, empty results, and missing-section handling.
-- Recurring blocked-time input, date-aware conflicts including linked labs, required format filters, optional time preferences, and deterministic ranking.
-- Comparison of up to three course alternatives, with commute and access kept explicitly unknown.
-- A reviewed sample academic record, next-semester suggestions, conditional prerequisites, credit targets, and whole-plan conflict checks.
-- Browser-local saving/loading/deletion of fictional plans and print-friendly export.
+## Source integration
 
-## Next slice
+The adapter follows the official sites' published website flows. These are **website integrations, not promised public APIs**; markup or backend changes can interrupt them. Errors stay errors and never trigger a fictional-data fallback.
 
-Open **My semester** (`/plan`) to try the full sample journey. Confirm the fictional record, select CS 101 and MATH 201, then save or print the proposed semester. To demonstrate a conflict, mark MATH 101 as not passed, review again, and select its evening MAT 110 section together with CS 101.
+- [CUNY Global Search](https://globalsearch.cuny.edu/CFGlobalSearchTool/search.jsp): current institutions, terms, subjects, section identifiers, meetings/dates, rooms, instructors, instruction modes, and seat observations. Directory/subject choices are cached for 15 minutes; section results for two minutes. Reads have timeouts, bounded response sizes, fixed origins, and validated identifiers. Anonymous source-session cookies remain server-side.
+- [CUNY Transfer Explorer](https://explorer.cuny.edu/course-transfer): current catalog choices and receiving-course evidence. The published `receiving-course` page establishes the host-to-home direction. Search choices and evidence are cached for 15 minutes. Source links and checked times are retained. Effective dates are not published on this view and therefore remain unverified.
+- [CUNY Global Search FAQ](https://www.cuny.edu/academics/academic-programs/register-for-a-course/global-search-faq/) and [ePermit guidance](https://www.cuny.edu/about/administration/offices/registrar/resources/epermit/) provide official context. An ePermit is not registration or a seat guarantee.
 
-The sample uses four simple requirement groups, no overlap credit, and passing/accepted completion statuses. It does not implement real program rules, grade thresholds, future-term planning, or new concurrent corequisite combinations. Travel buffers cannot be checked without route data. Search preferences are local to each course explorer and are not carried into the semester planner.
+Internal read endpoints are `GET /api/cuny/directory`, `/api/cuny/subjects?college=CTY01&term=1272`, and `/api/cuny/sections?college=CTY01&term=1272&subject=CMSC`. Source-provided choices determine valid identifiers; the examples are observations, not hardcoded production defaults.
 
-AI chat, PDF extraction, real course/route/access data, accounts, cloud persistence, and ePermit submission are still future work. The demo needs no API keys. The ePermit checklist links current official guidance; it does not establish approval or registration.
+## Remaining production work
 
-Verification: 21 unit tests, lint, and production build; browser checks cover ranking, required lab conflicts, format exclusion, comparison, reviewed planning, save/reload, whole-plan conflicts, 390px layout, and print styling.
+This repository is now a real-data application, but it is not yet a complete production deployment:
 
-The versioned fixture is `data/fixtures/demo/catalog.json`; the replaceable data-access contract is `src/lib/data/provider.ts`. The fixture includes overlapping Host A/Host B meetings, an unmapped course with the same title, a mapping without a section, unknown meeting/seat data, and an evening class with a required lab.
+- A confirmed home program and catalog year are needed to implement and verify real degree rules. Source prerequisite text is displayed, but is not silently interpreted as a complete academic eligibility engine.
+- Source credits are shown in transfer evidence where present. Section credit totals, linked enrollment obligations, effective-period applicability, student-specific eligibility, and degree applicability still require verified data and rules.
+- Private accounts, student-owned cloud plans, and personal audit processing require the Supabase project/connection and tested ownership policies. Only public class identifiers are currently stored locally; personal audits are not accepted.
+- AI assistance requires a chosen model provider and server-side credentials. No scripted response is represented as AI.
+- Route estimates, travel buffers, and building/transit accessibility need real providers and are kept unknown.
+- Public deployment, source refresh monitoring, and multi-user load/rate controls must be completed before a public launch. Current in-process caches bound and deduplicate requests within one server process.
 
-See [the build plan](docs/PathPilot-Build-Plan.md) and [the collaboration handoff](HANDOFF.md).
+See [the build plan](docs/PathPilot-Build-Plan.md) and [current handoff](HANDOFF.md).

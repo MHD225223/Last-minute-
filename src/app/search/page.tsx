@@ -83,9 +83,10 @@ async function Search({
             {result.subjectName}
           </h2>
           <LiveResults
-            key={`${college}-${term}-${subject}`}
+            key={`${college}-${term}-${subject}-${value("q")}`}
             sections={result.sections}
             subjectId={subject}
+            initialQuery={value("q")}
           />
         </>
       ) : (
