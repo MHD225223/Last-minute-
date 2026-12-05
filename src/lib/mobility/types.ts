@@ -42,6 +42,7 @@ export interface Leg {
   start: string | null;
   end: string | null;
   meters: number | null;
+  walkDistanceSource: "provider" | "steps" | "geometry" | null;
   line: string | null;
   headsign: string | null;
   agency: string | null;
@@ -54,6 +55,7 @@ export interface Itinerary {
   arrival: string;
   minutes: number;
   walkingMeters: number | null;
+  knownWalkingMeters: number | null;
   transfers: number | null;
   legs: Leg[];
 }

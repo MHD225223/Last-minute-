@@ -38,6 +38,12 @@ describe("the Finder commute contract", () => {
     expect(getMobilitySummary("BAR01")).toBeNull();
     expect(getMobilitySummary("QNS01")).toEqual(estimate);
   });
+  it("saves only the complete walking metric for Finder when the planner has a subtotal", () => {
+    const partial = { minutes: 65, walkingMeters: null, knownWalkingMeters: 1012, transfers: 2, checkedAt };
+    expect(chooseMobilitySummary("HTR01", partial)).toBe(true);
+    expect(getMobilitySummary("HTR01")).toEqual({ minutes: 65, walkingMeters: null, transfers: 2, checkedAt });
+    expect(JSON.parse([...memory.values()][0])).not.toHaveProperty("knownWalkingMeters");
+  });
   it("expires from the provider check even when saved later", () => {
     vi.advanceTimersByTime(SUMMARY_TTL_MS - 1);
     expect(chooseMobilitySummary("BAR01", estimate)).toBe(true);

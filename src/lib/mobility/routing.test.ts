@@ -27,8 +27,11 @@ describe("MOTIS transit itineraries", () => {
     });
   });
   it("leaves the total unknown if a walking segment is missing distance", () => {
-    expect(read([{ mode: "WALK" }, bus, walkOut])[0].walkingMeters).toBeNull();
-    expect(read([bus])[0].walkingMeters).toBeNull();
+    expect(read([{ mode: "WALK" }, bus, walkOut])[0]).toMatchObject({ walkingMeters: null, knownWalkingMeters: 160 });
+    expect(read([{ mode: "WALK" }, bus])[0]).toMatchObject({ walkingMeters: null, knownWalkingMeters: null });
+    expect(read([bus])[0]).toMatchObject({ walkingMeters: null, knownWalkingMeters: null });
+    expect(read([{ ...walkIn, distance: 0 }, bus, { mode: "WALK" }])[0])
+      .toMatchObject({ walkingMeters: null, knownWalkingMeters: 0 });
   });
   it("distinguishes zero, unknown and predicted service", () => {
     const [trip] = parseItineraries({ itineraries: [{ ...captured, transfers: undefined,
@@ -51,6 +54,59 @@ describe("MOTIS transit itineraries", () => {
     expect(parseItineraries(data, end, true)).toHaveLength(1);
     expect(parseItineraries({ itineraries: [] }, start, false)).toEqual([]);
     expect(() => parseItineraries({}, start, false)).toThrow();
+  });
+});
+
+// The first walk on the public Hunter → Baruch M103 itinerary, December 5, 2026.
+// Removing fields below exercises the documented fallbacks on the same real path.
+const hunterWalk = {
+  mode: "WALK", from: { name: "START" }, to: { name: "LEXINGTON AV/E 70 ST" }, distance: 137,
+  steps: [100, 6, 7, 24].map((distance) => ({ distance })),
+  legGeometry: { points: "ywiwlAbnmalC~Yi`A??eBw@??mBqA??kKsG", precision: 6, length: 8 },
+};
+const forestHillsTransfer = {
+  mode: "WALK", from: { name: "108 ST/QUEENS BLVD" }, to: { name: "Forest Hills-71 Av" },
+  duration: 120, legGeometry: { points: "", precision: 6, length: 0 },
+};
+
+describe("walking distance evidence", () => {
+  it("uses the provider leg distance first, then all steps, then the length along the mapped path", () => {
+    const leg = (data: unknown) => read([data, bus])[0].legs[0];
+    expect(leg(hunterWalk)).toMatchObject({ meters: 137, walkDistanceSource: "provider" });
+    expect(leg({ ...hunterWalk, distance: undefined })).toMatchObject({ meters: 137, walkDistanceSource: "steps" });
+    expect(leg({ ...hunterWalk, distance: undefined, steps: [{ distance: 100 }, {}] }))
+      .toMatchObject({ meters: 138, walkDistanceSource: "geometry" });
+    expect(leg({ ...hunterWalk, distance: undefined, steps: [] }))
+      .toMatchObject({ meters: 138, walkDistanceSource: "geometry" });
+    expect(leg({ ...hunterWalk, distance: 0 })).toMatchObject({ meters: 0, walkDistanceSource: "provider" });
+  });
+  it("keeps the Forest Hills transfer unknown and reports the Queens–Hunter subtotal", () => {
+    const [trip] = read([{ mode: "WALK", distance: 568 }, { mode: "BUS", displayName: "Q64" },
+      forestHillsTransfer, { mode: "SUBWAY", displayName: "E" }, { mode: "WALK", distance: 135 },
+      { mode: "BUS", displayName: "M103" }, { mode: "WALK", distance: 309 }]);
+    expect(trip).toMatchObject({ walkingMeters: null, knownWalkingMeters: 1012 });
+    expect(trip.legs[2]).toMatchObject({ meters: null, walkDistanceSource: null });
+    expect(read([hunterWalk, bus, walkOut])[0]).toMatchObject({ walkingMeters: 297, knownWalkingMeters: 297 });
+  });
+  it("does not use transit geometry, travel time, stop coordinates or incomplete step distances for walking", () => {
+    const [trip] = read([{ ...forestHillsTransfer, from: { lat: 40.7200, lon: -73.8450 },
+      to: { lat: 40.7210, lon: -73.8451 }, steps: [{ distance: 10 }, { distance: -1 }] },
+      { ...bus, distance: 5000, legGeometry: hunterWalk.legGeometry }]);
+    expect(trip).toMatchObject({ walkingMeters: null, knownWalkingMeters: null });
+    expect(trip.legs[1].walkDistanceSource).toBeNull();
+  });
+  it.each([
+    { points: "", precision: 6, length: 0 },
+    { points: "??????", precision: 6, length: 3 },
+    { points: "ywiwlAbnmalC~Yi`A", precision: 6, length: 2 },
+    { points: "ywiwlAbnmalC~Yi`A??", precision: 6, length: 3 },
+    { ...hunterWalk.legGeometry, points: hunterWalk.legGeometry.points.slice(0, -1) },
+    { ...hunterWalk.legGeometry, points: hunterWalk.legGeometry.points + "??" },
+    { ...hunterWalk.legGeometry, points: "!" + hunterWalk.legGeometry.points.slice(1) },
+    { ...hunterWalk.legGeometry, precision: 3 },
+    { ...hunterWalk.legGeometry, length: 50000 },
+  ])("rejects empty, endpoint-only or malformed walking shapes (%j)", (legGeometry) => {
+    expect(read([{ mode: "WALK", legGeometry }, bus])[0].walkingMeters).toBeNull();
   });
 });
 

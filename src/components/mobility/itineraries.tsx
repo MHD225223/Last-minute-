@@ -16,6 +16,28 @@ function stop(name: string | null) {
   return name ?? "Stop unreported";
 }
 
+function walkEstimate(leg: Leg) {
+  if (leg.meters === null) return "Distance unknown";
+  const distance = metric(Math.round(leg.meters));
+  if (leg.walkDistanceSource === "steps") return distance + " estimated from walking steps";
+  if (leg.walkDistanceSource === "geometry") return distance + " estimated along the mapped path";
+  return distance;
+}
+
+function IncompleteWalk({ trip }: { trip: Itinerary }) {
+  const walks = trip.legs.filter((leg) => leg.walking);
+  if (!walks.length) return <p className={styles.note}>Transitous supplied no walking legs for this trip.</p>;
+  const measured = walks.filter((leg) => leg.meters !== null).length;
+  return <div className={styles.walkBreakdown}>
+    <p>{trip.knownWalkingMeters !== null
+      ? <>Walking subtotal of <strong>{metric(trip.knownWalkingMeters)}</strong> across {measured} of {walks.length} legs.</>
+      : "Distance is unknown for every walking leg."}</p>
+    <dl aria-label="Distance by walking leg">{walks.map((leg, i) => <div key={i}>
+      <dt>{stop(leg.from)} to {stop(leg.to)}</dt><dd>{walkEstimate(leg)}</dd>
+    </div>)}</dl>
+  </div>;
+}
+
 function modeName(leg: Leg) {
   return leg.mode.toLowerCase().replaceAll("_", " ");
 }
@@ -30,7 +52,7 @@ function LegRow({ leg }: { leg: Leg }) {
       <p>{stop(leg.from)} → {stop(leg.to)}</p>
       <p className={styles.note}>
         {leg.start && leg.end ? nyTime(leg.start) + " – " + nyTime(leg.end) : "Leg times unreported"}
-        {leg.walking ? " · " + (leg.meters === null ? "distance unknown" : metric(Math.round(leg.meters)))
+        {leg.walking ? " · " + walkEstimate(leg)
           : " · " + (leg.realtime === true ? "real-time prediction" : leg.realtime === false ? "scheduled" : "timing basis unknown")}
       </p>
       {!leg.walking && leg.agency && <p className={styles.note}>{leg.agency}</p>}
@@ -53,9 +75,10 @@ function RouteCard({ trip, onChoose, children }: { trip: Itinerary; onChoose: ()
     </p>
     <dl className={styles.metrics}>
       <div><dt>Trip time</dt><dd>{trip.minutes} min</dd></div>
-      <div><dt>Walking</dt><dd>{metric(trip.walkingMeters)}</dd></div>
+      <div><dt>Total walking estimate</dt><dd>{metric(trip.walkingMeters)}</dd></div>
       <div><dt>Transfers</dt><dd>{trip.transfers ?? "Unknown"}</dd></div>
     </dl>
+    {trip.walkingMeters === null && <IncompleteWalk trip={trip} />}
     <details className={styles.steps}>
       <summary>Stops and walking legs</summary>
       <ol className={styles.timeline}>{trip.legs.map((leg, i) => <LegRow key={i} leg={leg} />)}</ol>
@@ -88,7 +111,7 @@ export function Itineraries({ plan, collegeName, returnLink }: { plan: TripPlan;
       Wheelchair routing was requested for walking legs and transfers. Station elevators, vehicle access, and the path to your classroom need confirmation.
     </p>}
     {plan.itineraries.length ? <>
-      <p className={styles.note}>Times are estimates from departure to arrival. Open a route to see which legs have real-time predictions.</p>
+      <p className={styles.note}>Times and walking distances are estimates. Course comparisons use a walking total only when every walking leg has a distance.</p>
       {plan.itineraries.map((trip, i) => <RouteCard key={i} trip={trip} onChoose={() => choose(trip, i)}>
         {chosenIndex === i && returnLink}
       </RouteCard>)}
