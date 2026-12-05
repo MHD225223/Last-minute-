@@ -57,6 +57,38 @@
       "prerequisiteCourseIds": [],
       "corequisiteCourseIds": [],
       "origin": "demo"
+    },
+    {
+      "id": "c-home-eng101",
+      "collegeId": "col-home",
+      "code": "ENG 101",
+      "title": "Writing and Inquiry",
+      "credits": 3,
+      "prerequisiteCourseIds": [],
+      "corequisiteCourseIds": [],
+      "origin": "demo"
+    },
+    {
+      "id": "c-home-cs101",
+      "collegeId": "col-home",
+      "code": "CS 101",
+      "title": "Introduction to Programming",
+      "credits": 3,
+      "prerequisiteCourseIds": [],
+      "corequisiteCourseIds": [],
+      "origin": "demo"
+    },
+    {
+      "id": "c-home-math201",
+      "collegeId": "col-home",
+      "code": "MATH 201",
+      "title": "Calculus I",
+      "credits": 4,
+      "prerequisiteCourseIds": [
+        "c-home-math101"
+      ],
+      "corequisiteCourseIds": [],
+      "origin": "demo"
     }
   ],
   "equivalencies": [
@@ -203,6 +235,48 @@
           "weekday": 1,
           "start": "10:30",
           "end": "11:45",
+          "startDate": "2027-01-25",
+          "endDate": "2027-05-10",
+          "kind": "lecture"
+        }
+      ],
+      "linkedSectionIds": [],
+      "seatStatus": "open",
+      "checkedAt": "2026-12-04T00:00:00Z",
+      "origin": "demo"
+    },
+    {
+      "id": "s-home-cs101",
+      "courseId": "c-home-cs101",
+      "termId": "2027-spring",
+      "sectionCode": "01",
+      "delivery": "in-person",
+      "meetings": [
+        {
+          "weekday": 2,
+          "start": "18:30",
+          "end": "20:00",
+          "startDate": "2027-01-25",
+          "endDate": "2027-05-10",
+          "kind": "lecture"
+        }
+      ],
+      "linkedSectionIds": [],
+      "seatStatus": "open",
+      "checkedAt": "2026-12-04T00:00:00Z",
+      "origin": "demo"
+    },
+    {
+      "id": "s-home-math201",
+      "courseId": "c-home-math201",
+      "termId": "2027-spring",
+      "sectionCode": "01",
+      "delivery": "in-person",
+      "meetings": [
+        {
+          "weekday": 4,
+          "start": "10:00",
+          "end": "11:30",
           "startDate": "2027-01-25",
           "endDate": "2027-05-10",
           "kind": "lecture"

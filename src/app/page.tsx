@@ -16,6 +16,11 @@ export default function Home() {
         Explore courses <span aria-hidden="true">↗</span>
       </Link>
       <p className="muted">No account or academic audit needed.</p>
+      <p>
+        <Link className="text-link" href="/plan">
+          Build a semester with the sample record →
+        </Link>
+      </p>
       <section className="coverage">
         <h2>A small demo. A clearer path.</h2>
         <p>

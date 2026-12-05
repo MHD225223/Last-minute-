@@ -222,12 +222,15 @@ export function CourseOptions({
                         checked={compared.includes(o.section.id)}
                         disabled={
                           !compared.includes(o.section.id) &&
-                          compared.length >= 3
+                          comparison.length >= 3
                         }
                         onChange={(e) =>
                           setCompared(
                             e.target.checked
-                              ? [...compared, o.section.id]
+                              ? [
+                                  ...comparison.map((item) => item.section.id),
+                                  o.section.id,
+                                ]
                               : compared.filter((id) => id !== o.section.id),
                           )
                         }
