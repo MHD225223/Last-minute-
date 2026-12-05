@@ -90,6 +90,18 @@ function RouteCard({ trip, onChoose, children }: { trip: Itinerary; onChoose: ()
   </article>;
 }
 
+function emptyMessage(plan: TripPlan) {
+  if (plan.emptyReason === "cancelled-walk") {
+    return "Transitous marked a walking connection as cancelled on every route it returned. This can happen when it cannot map the transfer. Check the connection with the MTA or try another time.";
+  }
+  if (plan.emptyReason === "cancelled") {
+    return "Transitous reported a cancelled trip or connection on every route it returned. Check the route with the MTA or try another time.";
+  }
+  return plan.wheelchair
+    ? "Transitous returned no matching route for the wheelchair profile and time. Check an accessible trip with the MTA."
+    : "Transitous returned no matching transit itinerary for this time. Try another time or open the campus directions.";
+}
+
 export function Itineraries({ plan, collegeName, returnLink }: { plan: TripPlan; collegeName: string; returnLink?: ReactNode }) {
   const [message, setMessage] = useState("");
   const [chosenIndex, setChosenIndex] = useState<number | null>(null);
@@ -115,9 +127,7 @@ export function Itineraries({ plan, collegeName, returnLink }: { plan: TripPlan;
       {plan.itineraries.map((trip, i) => <RouteCard key={i} trip={trip} onChoose={() => choose(trip, i)}>
         {chosenIndex === i && returnLink}
       </RouteCard>)}
-    </> : <p className="notice">{plan.wheelchair
-      ? "Transitous returned no transit itinerary matching the wheelchair profile and time. Check an accessible trip with the MTA."
-      : "Transitous returned no matching transit itinerary for this time. Try another time or open the campus directions."}</p>}
+    </> : <p className="notice">{emptyMessage(plan)}</p>}
     <p role="status" className={styles.feedback}>{message}</p>
     <div className={styles.attribution}>
       <SourceLink href="https://transitous.org/sources/">Transitous data sources</SourceLink>

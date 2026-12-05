@@ -3,15 +3,16 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { parseItineraries } from "@/lib/mobility/parse";
+import type { TripPlan } from "@/lib/mobility/types";
 import { Itineraries } from "./itineraries";
 
-function render(legs: unknown[]) {
+function render(legs: unknown[], emptyReason: TripPlan["emptyReason"] = null) {
   const start = "2026-12-05T08:10:00Z";
   const trip = { startTime: start, endTime: "2026-12-05T08:25:00Z", legs };
   const itineraries = parseItineraries({ itineraries: [trip] }, start, false);
   return load(renderToStaticMarkup(createElement(Itineraries, {
     collegeName: "Hunter College",
-    plan: { kind: "plan", collegeId: "HTR01", checkedAt: start, requestedTime: start, wheelchair: false, arriveBy: false, itineraries },
+    plan: { kind: "plan", collegeId: "HTR01", checkedAt: start, requestedTime: start, wheelchair: false, arriveBy: false, emptyReason, itineraries },
   })));
 }
 
@@ -48,5 +49,13 @@ describe("walking evidence on a route card", () => {
     const $ = render([{ mode: "WALK" }, { mode: "SUBWAY" }]);
     expect($("article").text()).toContain("Distance is unknown for every walking leg");
     expect($("article").text()).not.toContain("0 m");
+  });
+  it("explains a provider-flagged connection and offers no cancelled route for saving", () => {
+    const $ = render([], "cancelled-walk");
+    expect($(".notice").text()).toContain("Transitous marked a walking connection as cancelled on every route");
+    expect($(".notice").text()).toContain("cannot map the transfer");
+    expect($("article, button")).toHaveLength(0);
+    expect(render([], "cancelled")(".notice").text()).toContain("cancelled trip or connection");
+    expect(render([])(".notice").text()).not.toMatch(/cancelled/);
   });
 });

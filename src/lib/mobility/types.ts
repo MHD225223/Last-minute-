@@ -67,6 +67,7 @@ export interface TripPlan {
   requestedTime: string;
   arriveBy: boolean;
   wheelchair: boolean;
+  emptyReason: "cancelled-walk" | "cancelled" | null;
   itineraries: Itinerary[];
 }
 

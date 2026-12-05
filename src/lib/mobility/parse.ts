@@ -64,13 +64,30 @@ const transitModes = new Set([
   "METRO", "SUBURBAN", "CABLE_CAR", "FUNICULAR", "AERIAL_LIFT", "OTHER",
 ]);
 
+function cancelledLeg(leg: Record<string, unknown> | undefined): boolean {
+  return leg?.cancelled === true || record(leg?.from)?.cancelled === true || record(leg?.to)?.cancelled === true;
+}
+
+export function cancelledPlanReason(payload: unknown): "cancelled-walk" | "cancelled" | null {
+  const journeys = record(payload)?.itineraries;
+  if (!Array.isArray(journeys) || !journeys.length) return null;
+  let allHaveCancelledWalk = true;
+  for (const raw of journeys) {
+    const trip = record(raw);
+    const flagged = Array.isArray(trip?.legs) ? trip.legs.map(record).filter(cancelledLeg) : [];
+    if (flagged.some((leg) => leg?.mode === "WALK")) continue;
+    if (trip?.cancelled !== true && !flagged.length) return null;
+    allHaveCancelledWalk = false;
+  }
+  return allHaveCancelledWalk ? "cancelled-walk" : "cancelled";
+}
+
 function parseLeg(raw: unknown): Leg | null {
   const leg = record(raw);
   const mode = label(leg?.mode);
   const from = record(leg?.from);
   const to = record(leg?.to);
-  if (!leg || !mode || (mode !== "WALK" && !transitModes.has(mode)) ||
-      leg.cancelled === true || from?.cancelled === true || to?.cancelled === true) return null;
+  if (!leg || !mode || (mode !== "WALK" && !transitModes.has(mode)) || cancelledLeg(leg)) return null;
   const stops = Array.isArray(leg.intermediateStops) ? leg.intermediateStops : [];
   return {
     mode, walking: mode === "WALK",
