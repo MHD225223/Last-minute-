@@ -21,6 +21,15 @@ export default function Home() {
           Build a semester with the sample record →
         </Link>
       </p>
+      <p>
+        <Link className="text-link" href="/audit">
+          Review the sample degree audit →
+        </Link>{" "}
+        ·{" "}
+        <Link className="text-link" href="/profile">
+          Set your availability and preferences →
+        </Link>
+      </p>
       <section className="coverage">
         <h2>A small demo. A clearer path.</h2>
         <p>

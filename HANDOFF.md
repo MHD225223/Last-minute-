@@ -54,6 +54,17 @@ Node 22+ is required (Vitest 5 and `@types/node` 22). The prototype needs no API
 
 ## Working agreement
 
+### Claude frontend update
+
+Branch: `claude/frontend`, built on `codex/schedule-ranking` (`dd63da2`).
+
+- Added **My Profile** (`/profile`): college, program, catalog year, target term, credit load, delivery and time-of-day preferences (each with a "required" toggle), optional nearby station or neighborhood, maximum travel time, fewer transfers, and step-free access with a required toggle. It saves to this browser only (`pathpilot-demo-profile-v1`) and validates stored values on load.
+- Added **Review My Audit** (`/audit`): a fictional audit fixture (`data/fixtures/demo/audit.json`) with five items, each shown beside its source passage and page number. Statuses are editable, the unreadable item starts as unresolved, and "Confirm reviewed audit" stays disabled until every item has been checked.
+- The header and home page link to both new screens.
+- Checked: lint, `tsc`, the 21 unit tests and a production build. In headless Chrome there was no horizontal overflow at 1280, 768, 390 and 320 px on `/`, `/search`, `/plan`, `/audit` and `/profile`, and no console errors. The audit and profile flows behaved as described above. I did not inspect screenshots by eye or run an automated accessibility audit.
+- Not done: the chat panel, which needs the AI provider decision (phase 4). Profile values are not yet read by Course Search or My semester, and the reviewed audit is not yet fed into the planner, which still uses its own sample record. Both limits are stated on screen.
+- Reading `localStorage` during the first render caused a hydration mismatch (React error 418). `ProfileForm` now reads it through `useSyncExternalStore`. Use the same pattern for any new client-side saved state.
+
 ### Codex playable-demo update
 
 Branch: `codex/schedule-ranking`, built on `codex/course-search`.

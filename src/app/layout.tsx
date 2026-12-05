@@ -22,6 +22,8 @@ export default function RootLayout({
             <span aria-hidden="true">↗</span> PathPilot
           </Link>
           <nav aria-label="Main navigation">
+            <Link href="/profile">My profile</Link>
+            <Link href="/audit">My audit</Link>
             <Link href="/search">Course search</Link>
             <Link href="/plan">My semester</Link>
             <span className="badge">Demo data</span>

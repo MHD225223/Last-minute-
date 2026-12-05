@@ -1,0 +1,63 @@
+{
+  "_label": "Demo data: a fictional audit written for prototyping. Not a real student record.",
+  "student": "Sample Student (fictional)",
+  "program": "Demo Computing Foundations",
+  "catalogYear": "2026",
+  "items": [
+    {
+      "id": "a1",
+      "category": "completed",
+      "code": "ENG 101",
+      "title": "Writing and Inquiry",
+      "credits": 3,
+      "grade": "A-",
+      "term": "Fall 2026",
+      "requirement": "Writing foundation",
+      "source": { "page": 1, "text": "WRITING FOUNDATION  ✔ ENG 101 Writing and Inquiry  3.0  A-  FA26" }
+    },
+    {
+      "id": "a2",
+      "category": "in-progress",
+      "code": "MATH 101",
+      "title": "College Algebra",
+      "credits": 3,
+      "grade": "IP",
+      "term": "Fall 2026",
+      "requirement": "Algebra foundation",
+      "source": { "page": 1, "text": "ALGEBRA FOUNDATION  ◐ MATH 101 College Algebra  3.0  IP  FA26 (in progress)" }
+    },
+    {
+      "id": "a3",
+      "category": "transfer",
+      "code": "HIST 100",
+      "title": "World History (transfer)",
+      "credits": 3,
+      "grade": "TR",
+      "term": "Transfer",
+      "requirement": "Free elective",
+      "source": { "page": 2, "text": "TRANSFER CREDIT ACCEPTED  HIST 100 World History  3.0  TR  Demo Host College A" }
+    },
+    {
+      "id": "a4",
+      "category": "unresolved",
+      "code": "CS 1??",
+      "title": "Introduction to Programming (course number unclear)",
+      "credits": null,
+      "grade": null,
+      "term": null,
+      "requirement": "Programming foundation",
+      "source": { "page": 2, "text": "PROGRAMMING FOUNDATION  ?  CS 1▒▒  Intro to Programming  3.0  ▒▒  ▒▒▒▒  [text unreadable]" }
+    },
+    {
+      "id": "a5",
+      "category": "unfinished",
+      "code": "MATH 201",
+      "title": "Calculus I",
+      "credits": 4,
+      "grade": null,
+      "term": null,
+      "requirement": "Calculus foundation",
+      "source": { "page": 3, "text": "CALCULUS FOUNDATION  ✘ NOT COMPLETE  Needs: MATH 201 Calculus I (4.0). Prerequisite: MATH 101." }
+    }
+  ]
+}
