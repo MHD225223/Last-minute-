@@ -26,8 +26,6 @@ Build **PathPilot**, a responsive website that helps CUNY students pick next-sem
 
 ## How to run
 
-
-
 ```bash
 npm install
 cp .env.example .env.local   # optional for now; never commit real values
@@ -55,6 +53,20 @@ Node 22+ is required (Vitest 5 and `@types/node` 22). The prototype needs no API
 - Is deployment required (for example Vercel), or is a local demo enough?
 
 ## Working agreement
+
+### Codex playable-demo update
+
+Branch: `codex/schedule-ranking`, built on `codex/course-search`.
+
+- Added Phase 2 controls for recurring blocked time, date-aware conflict checks (including required labs), required delivery format, optional time-of-day ranking, and comparison of up to three alternatives. Required failures are excluded before ranking; uncertain options stay separate.
+- Added `/plan` with a reviewed fictional academic record, manual status corrections, a credit target, next-semester suggestions, and conditional prerequisites. Demo program rules are intentionally small and explicitly described in the UI.
+- Every selection rechecks recorded meetings across the whole plan and within linked components. Unavailable meetings and seats remain questions. Route/access records and travel buffers are not available.
+- Added browser-local save/load/delete for fictional plans and print export, plus links to official CUNY ePermit guidance. No uploads, personal data, accounts, or server persistence were enabled.
+- 21 unit tests cover search, ranking, calendar overlap, academic rules, credit limits, and plan checks. Browser tests exercised ranking, lab conflicts, comparison, format exclusions, record review, conditional recommendations, persistence, whole-plan conflicts, mobile width, and print. A deliberately inverted overlap rule was caught by regression tests.
+- Next: choose an AI provider, add a server-only grounded assistant with explicit unavailable-service behavior, then bundled PDF extraction/review. Real-data coverage and a private-account pilot remain later phases. Do not imply those integrations already exist.
+- Search filter state is currently local to each course explorer; it is not shared with the semester planner. Academic grades are represented only as passing/accepted completion, in-progress, or not passed, not a real transcript grade evaluator.
+
+Official ePermit source checked during implementation: https://www.cuny.edu/about/administration/offices/registrar/resources/epermit/ . An ePermit does not itself register a student or guarantee enrollment.
 
 ### Codex course-search handoff
 
