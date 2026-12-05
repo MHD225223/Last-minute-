@@ -6,6 +6,8 @@ import { isObject, sources, type AcademicContext, type Language, type Provider }
 import { messageLimit, readFinder, readRecord, singleLine } from "@/lib/copilot/input";
 import { publishReviewedContext } from "@/lib/degree/overview";
 import { Answer } from "./answer";
+import { NextSteps, PlanGreeting } from "./next-steps";
+import { useReviewedRecord } from "@/components/workspace/use-reviewed-record";
 import { useAction } from "./use-action";
 import { getProvider, useChat } from "./use-chat";
 import { words } from "./words";
@@ -40,8 +42,9 @@ export function CopilotPanel() {
   const [draft, setDraft] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [model, setModel] = useState<Provider | null | "checking" | "unknown">("checking");
-  const { turns, busy, send, stop, clearPrevious } = useChat();
+  const { turns, busy, send, stop, clearPrevious, translateLast } = useChat();
   const actions = useAction(language);
+  const record = useReviewedRecord();
   const l = words(language);
 
   useEffect(() => {
@@ -146,12 +149,18 @@ export function CopilotPanel() {
       </header>
       <div className={styles.settings}><span className={styles.service}>{service}</span>
         <label className={styles.language}><Languages aria-hidden="true" size={16} />
-          <select value={language} aria-label={l("Answer language", "Idioma de respuesta")} onChange={(event) => setLanguage(event.target.value === "es" ? "es" : "en")}>
+          <select value={language} aria-label={l("Answer language", "Idioma de respuesta")} onChange={(event) => {
+            const next = event.target.value === "es" ? "es" : "en";
+            setLanguage(next);
+            translateLast(next, context.current);
+          }}>
             <option value="en" lang="en">English</option><option value="es" lang="es">Español</option>
           </select></label></div>
       <div className={styles.scroll} ref={conversation}>
         {!turns.length && <section className={styles.welcome}>
-          <h3>{l("What would you like to work on?", "¿En qué quieres trabajar?")}</h3>
+          {record && <PlanGreeting record={record} language={language} disabled={actions.checking || busy}
+            onAsk={submit} onAction={(action) => void actions.apply(action, close)} />}
+          <h3>{record ? l("Or ask me anything", "O pregúntame lo que quieras") : l("What would you like to work on?", "¿En qué quieres trabajar?")}</h3>
           <div className={styles.prompts}>{prompts.map(({ Icon, text }) => <button key={text} type="button" onClick={() => submit(text)}>
             <Icon aria-hidden="true" size={18} /><span>{text}</span><ChevronRight aria-hidden="true" size={16} /></button>)}</div>
           <details className={styles.references}><summary>{l("Official CUNY references", "Fuentes oficiales de CUNY")}</summary>
@@ -161,7 +170,11 @@ export function CopilotPanel() {
         <div role="log" aria-label={l("Conversation", "Conversación")} aria-live="polite" aria-relevant="additions text" className={styles.log}>
           {turns.map((turn) => <article key={turn.id} lang={turn.language} className={styles.turn}>
             <p className={styles.question}>{turn.question}</p>
-            {turn.reply ? <Answer reply={turn.reply} disabled={actions.checking || busy} onAction={(action) => void actions.apply(action, close)} /> :
+            {turn.reply ? <>
+              <Answer reply={turn.reply} disabled={actions.checking || busy} onAction={(action) => void actions.apply(action, close)} />
+              {turn.id === turns.at(-1)?.id && <NextSteps question={turn.question} language={turn.language} record={record}
+                disabled={actions.checking || busy} onAsk={submit} onAction={(action) => void actions.apply(action, close)} />}
+            </> :
               <p className={styles.pending}>{turn.cancelled ? l("Request stopped.", "Solicitud detenida.") : l("Preparing an answer…", "Preparando una respuesta…")}</p>}
           </article>)}
         </div>

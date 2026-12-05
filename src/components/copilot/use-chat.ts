@@ -53,7 +53,7 @@ export function useChat() {
 
   function clearPrevious() { previous.current = []; }
 
-  async function send(text: string, language: Language, share: boolean, context: AcademicContext) {
+  async function send(text: string, language: Language, share: boolean, context: AcademicContext, replaceLast = false) {
     const message = singleLine(text.replace(/[\n\r\t]+/g, " "), messageLimit);
     if (!message || running.current) return;
     const id = ++sequence.current;
@@ -61,7 +61,7 @@ export function useChat() {
     running.current = controller;
     setBusy(true);
     const payload = chatPayload(message, language, previous.current, share, context);
-    setTurns((list) => [...list.slice(-11), { id, question: message, language }]);
+    setTurns((list) => [...(replaceLast ? list.slice(0, -1) : list).slice(-11), { id, question: message, language }]);
     try {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(55_000)]);
       const response = await fetch("/api/assistant", { method: "POST", credentials: "same-origin", cache: "no-store",
@@ -85,5 +85,13 @@ export function useChat() {
     }
   }
 
-  return { turns, busy, send, stop, clearPrevious };
+  /** Answer the latest question again in another language, replacing the old answer. */
+  function translateLast(language: Language, context: AcademicContext) {
+    const last = turns.at(-1);
+    if (!last || last.language === language || running.current) return;
+    previous.current = previous.current.slice(0, -1);
+    void send(last.question, language, false, context, true);
+  }
+
+  return { turns, busy, send, stop, clearPrevious, translateLast };
 }

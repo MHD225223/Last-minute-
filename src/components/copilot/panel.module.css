@@ -82,3 +82,23 @@
   .composer { padding-block: .25rem max(.35rem, env(safe-area-inset-bottom)); }
   .drawer .inputRow textarea { height: 2.65rem; }
 }
+
+/* Guided next steps */
+.nextSteps { margin-top: 1rem; padding: .85rem; border-radius: .9rem; background: var(--tint, #e6eeff); }
+.nextTitle { margin: 0 0 .5rem; font-weight: 700; font-size: .9rem; color: var(--ink); }
+.nextHint { margin: 0 0 .6rem; font-size: .85rem; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button { display: inline-flex; align-items: center; gap: .35rem; min-height: 0; padding: .4rem .75rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: var(--surface, #fff); color: var(--accent-dark); border: 1.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.chips button:hover:not(:disabled) { background: #fff; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.emailRow { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .7rem; }
+.emailRow a.actionButton { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 650; font-size: .85rem; text-decoration: none; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.ghostButton { display: inline-flex; align-items: center; gap: .4rem; min-height: 0; padding: .55rem .9rem; border-radius: 999px; background: transparent; color: var(--accent-dark); border: 1.5px solid var(--line); font-size: .85rem; }
+.ghostButton:hover:not(:disabled) { background: #fff; }
+.greeting { margin-bottom: 1.25rem; padding: 1rem; border-radius: 1rem; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: linear-gradient(180deg, var(--tint, #e6eeff), var(--surface, #fff)); }
+.greeting h3 { margin: 0 0 .35rem; font-size: 1.1rem; }
+.greeting > p { margin: 0 0 .6rem; font-size: .9rem; }
+.stepList { margin: 0 0 .8rem; padding-left: 1.25rem; display: grid; gap: .3rem; font-size: .88rem; }
+.stepList button { min-height: 0; padding: 0; background: none; border: 0; color: var(--accent-dark); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; text-align: left; }
+.stepList button:hover:not(:disabled) { background: none; }
+.fromRecord { margin-bottom: .85rem; padding-bottom: .75rem; border-bottom: 1px dashed var(--line); }
+.fromRecord ul { margin: 0 0 .4rem; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: .83rem; }
